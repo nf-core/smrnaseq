@@ -5,6 +5,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v2.5.0 - 2026-11-16
 
+- [[#536]](https://github.com/nf-core/smrnaseq/pull/536) - Fix a missing Bowtie index in the genome preparation, and update the mirtop and seqcluster modules.
+- [[#543]](https://github.com/nf-core/smrnaseq/pull/543) - Merge the outstanding nf-core template updates.
+- [[#545]](https://github.com/nf-core/smrnaseq/pull/545) - Clarify in the usage docs that `--skip_fastp` skips the adapter trimming step, while UMI runs still use fastp as a length filter after `umi_tools extract` ([#528](https://github.com/nf-core/smrnaseq/issues/528)).
+- [[#546]](https://github.com/nf-core/smrnaseq/pull/546), [[#551]](https://github.com/nf-core/smrnaseq/pull/551), [[#592]](https://github.com/nf-core/smrnaseq/pull/592) - Template updates for nf-core/tools v4.0.3, v4.1.0 and v4.2.2.
+- [[#552]](https://github.com/nf-core/smrnaseq/pull/552) - Add the `nextflex_v4` protocol profile for the NEXTFLEX Small RNA-Seq Kit v4, and keep the `nextflex` profile for the older chemistry ([#550](https://github.com/nf-core/smrnaseq/issues/550)).
 - [[#575]](https://github.com/nf-core/smrnaseq/pull/575) - Fix [#568](https://github.com/nf-core/smrnaseq/issues/568): boolean and integer parameters given on the command line were treated as strings with the Nextflow >= 26.04 strict syntax parser (e.g. `--skip_mirdeep false` was ignored).
 - [[#576]](https://github.com/nf-core/smrnaseq/pull/576) - Fix [#569](https://github.com/nf-core/smrnaseq/issues/569): remove the deprecated process `when:` section from local modules.
 - [[#578]](https://github.com/nf-core/smrnaseq/pull/578) - Fix [#570](https://github.com/nf-core/smrnaseq/issues/570): strict-syntax cleanup in local code (`exit` replaced by `error()`, dead `exit` closures that never stopped the run, legacy `.set {}`).
