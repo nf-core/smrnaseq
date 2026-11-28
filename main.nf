@@ -44,6 +44,9 @@ params {
     umitools_extract_method:       String
     umitools_method:               String
     umi_dedup_method:              String
+    umi_dedup_strategy:            String
+    umi_extract_tool:              String
+    chelae_read_structure:         String?
     skip_umi_extract_before_dedup: Boolean?
     umitools_bc_pattern:           String?
     umi_discard_read:              Integer?

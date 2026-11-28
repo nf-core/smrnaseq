@@ -50,6 +50,11 @@
                         "git_sha": "3ed7dbab112fa8802f0affff345b8fa2ac935e5c",
                         "installed_by": ["modules"]
                     },
+                    "chelae/trim": {
+                        "branch": "master",
+                        "git_sha": "26c46d3e587304151bdd66961ef60a4c8a990419",
+                        "installed_by": ["modules"]
+                    },
                     "fastp": {
                         "branch": "master",
                         "git_sha": "697192edd1bd7a330a5edbc4eb2f0f69ecfbb6ce",

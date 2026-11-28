@@ -46,6 +46,10 @@
 
   > Fulcrum Genomics. fgumi: high-performance tools for UMI-tagged sequencing data. Available online https://github.com/fulcrumgenomics/fgumi.
 
+- [chelae](https://github.com/fulcrumgenomics/chelae) (only with the experimental `--umi_extract_tool chelae`)
+
+  > Fulcrum Genomics. chelae: fast, highly accurate read trimming for NGS data. Available online https://github.com/fulcrumgenomics/chelae.
+
 ## Nextflow plugins
 
 - [nf-co2footprint](https://doi.org/10.5281/zenodo.14622304)

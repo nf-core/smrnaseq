@@ -119,6 +119,83 @@ nextflow_pipeline {
         }
     }
 
+    test("-profile test_umi --umi_dedup_method fgumi --umi_extract_tool chelae --umi_dedup_strategy adjacency") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                umi_dedup_method = 'fgumi'
+                umi_extract_tool = 'chelae'
+                umi_dedup_strategy = 'adjacency'
+            }
+        }
+
+        then {
+            def task_names = workflow.trace.tasks().collect { task -> task.name }
+            def has_task = { String process -> task_names.any { name -> name.contains(process) } }
+            def nextflow_log = new File("${metaDir}/nextflow.log").text
+            def metrics_files = new File("$outputDir/umi_dedup/fgumi").listFiles().findAll { file -> file.name.endsWith('.umi_dedup.metrics.txt') }
+
+            assert workflow.success
+
+            // Both experimental choices are announced at start-up
+            assert nextflow_log.contains("'--umi_dedup_strategy adjacency'")
+            assert nextflow_log.contains("'--umi_extract_tool chelae'")
+
+            // chelae replaces umi_tools extract; fastp still filters the inserts
+            assert has_task('CHELAE_TRIM')
+            assert !has_task('UMITOOLS_EXTRACT')
+            assert has_task('FASTQ_FASTQC_UMITOOLS_FASTP:FASTP')
+            // FastQC of the raw reads, of the reads after chelae and of the reads after fastp
+            assert has_task('FASTQC_RAW_READS')
+            assert has_task('FASTQ_FASTQC_UMITOOLS_FASTP:FASTQC_RAW')
+            assert has_task('FASTQ_FASTQC_UMITOOLS_FASTP:FASTQC_TRIM')
+            assert has_task('UMI_DEDUP_FGUMI:FGUMI_COPYUMI')
+            assert has_task('UMI_DEDUP_FGUMI:FGUMI_DEDUP')
+            assert !has_task('UMICOLLAPSE_FASTQ')
+
+            assert metrics_files.size() == 2
+            metrics_files.each { metrics_file ->
+                def sample  = metrics_file.name - '.umi_dedup.metrics.txt'
+                def lines   = metrics_file.readLines()
+                def header  = lines[0].split('\t') as List
+                def total   = lines[1].split('\t')
+                def value   = { String col -> total[header.indexOf(col)] as long }
+                def extracted    = path("$outputDir/umi_dedup/fastq_extracted_umi/${sample}.chelae.fastq.gz").linesGzip
+                def deduplicated = path("$outputDir/umi_dedup/fastq_deduplicated/${sample}.umi_dedup.fastq.gz").linesGzip
+
+                // chelae appends the 12 nt UMI to the read name, and its reports are published
+                assert extracted[0] ==~ /^@\S+:[ACGTN]{12}( .*)?$/
+                assert new File("$outputDir/umi_dedup/fastq_extracted_umi/${sample}.chelae.json").exists()
+                assert new File("$outputDir/umi_dedup/fastq_extracted_umi/${sample}.chelae.tsv").exists()
+                // The deduplicated reads keep the UMI in the read name
+                assert deduplicated[0] ==~ /^@\S+:[ACGTN]{12}$/
+                assert deduplicated.size() / 4 == value('unique_templates')
+                assert value('duplicate_templates') > 0
+                assert value('passthrough_templates') > 0
+            }
+
+            assert path("$outputDir/mirna_quant/edger_qc/mature_counts.csv").text.contains('hsa-miR-16-5p')
+            assert new File("$outputDir/multiqc/multiqc_report.html").exists()
+            assert path("$outputDir/pipeline_info/nf_core_smrnaseq_software_mqc_versions.yml").text.contains('chelae')
+        }
+    }
+
+    test("-profile test_umi --umi_extract_tool chelae without --umi_dedup_method fgumi") {
+
+        when {
+            params {
+                outdir = "$outputDir"
+                umi_extract_tool = 'chelae'
+            }
+        }
+
+        then {
+            assert workflow.failed
+            assert (workflow.stdout + workflow.stderr).any { it.contains("'--umi_extract_tool chelae' requires '--umi_dedup_method fgumi'") }
+        }
+    }
+
     test("-profile test_umi --umi_dedup_method invalid") {
 
         when {

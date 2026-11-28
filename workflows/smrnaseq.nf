@@ -23,6 +23,9 @@ include { UMI_DEDUP_FGUMI                  } from '../subworkflows/local/umi_ded
 // local modules
 include { UMI_TO_SEQUENCE                  } from '../modules/local/umi_to_sequence/main'
 include { UMI_FROM_SEQUENCE                } from '../modules/local/umi_from_sequence/main'
+// nf-core modules
+include { CHELAE_TRIM                      } from '../modules/nf-core/chelae/trim/main'
+include { FASTQC as FASTQC_RAW_READS       } from '../modules/nf-core/fastqc/main'
 include { mirtraceConfigLine               } from '../subworkflows/local/utils_nfcore_smrnaseq_pipeline'
 include { mirtraceAdapterWarning           } from '../subworkflows/local/utils_nfcore_smrnaseq_pipeline'
 include { umiSaturationWarning             } from '../subworkflows/local/utils_nfcore_smrnaseq_pipeline'
@@ -113,6 +116,22 @@ workflow NFCORE_SMRNASEQ {
         error("At least one of skip_fastp or skip_fastqc must be false")
     }
 
+    // Experimental: chelae instead of umi_tools extract (--umi_extract_tool chelae). It trims the 3'
+    // adapter, moves the UMI into the read name and removes the kit sequences, all on the raw reads.
+    // FastQC on the raw reads runs here, because the subworkflow below then starts from the chelae reads.
+    def use_chelae = params.with_umi && params.umi_extract_tool == 'chelae'
+    def ch_fastqc_raw_reads     = channel.empty()
+    def ch_fastqc_raw_reads_zip = channel.empty()
+    if (use_chelae) {
+        if (!params.skip_fastqc) {
+            FASTQC_RAW_READS(ch_cat_fastq)
+            ch_fastqc_raw_reads     = FASTQC_RAW_READS.out.html.mix(FASTQC_RAW_READS.out.zip)
+            ch_fastqc_raw_reads_zip = FASTQC_RAW_READS.out.zip
+        }
+        CHELAE_TRIM(ch_cat_fastq, [])
+        ch_cat_fastq = CHELAE_TRIM.out.reads
+    }
+
     if (params.with_umi) {
         ch_cat_fastq = ch_cat_fastq.map { meta, reads -> [meta, reads, []] }
     } else {
@@ -126,7 +145,7 @@ workflow NFCORE_SMRNASEQ {
         ch_cat_fastq,
         params.skip_fastqc,
         params.with_umi,
-        false, // skip_umi_extract: the UMI is always extracted first
+        use_chelae, // skip_umi_extract: the UMI is always extracted first, here unless chelae has done it
         0,     // umi_discard_read: only read 1 is used
         params.skip_fastp,
         params.save_trimmed_fail,
@@ -140,6 +159,12 @@ workflow NFCORE_SMRNASEQ {
     ch_fastp_logs        = FASTQ_FASTQC_UMITOOLS_FASTP.out.trim_log
     ch_umi_extract_logs  = FASTQ_FASTQC_UMITOOLS_FASTP.out.umi_log
     ch_umi_extract_reads = FASTQ_FASTQC_UMITOOLS_FASTP.out.umi_reads
+    if (use_chelae) {
+        ch_umi_extract_logs  = CHELAE_TRIM.out.json.mix(CHELAE_TRIM.out.metrics)
+        ch_umi_extract_reads = CHELAE_TRIM.out.reads
+    }
+    // With chelae, the subworkflow's first FastQC ran on the reads after chelae
+    def ch_fastqc_raw_zip = use_chelae ? ch_fastqc_raw_reads_zip : FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip
     // Trim 3' end nucleotides after adapter is removed, otherwise they are not really trimmed
     if ((params.three_prime_clip_r1 ?: 0) > 0){
         FASTP3(
@@ -399,7 +424,7 @@ workflow NFCORE_SMRNASEQ {
             )
         )
 
-        ch_multiqc_files = ch_multiqc_files.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip.collect { item -> item[1] }.ifEmpty([]))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_fastqc_raw_zip.collect { item -> item[1] }.ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_trim_zip.collect { item -> item[1] }.ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.trim_json.collect { item -> item[1] }.ifEmpty([]))
         if (params.with_umi && params.umi_dedup_method != 'fgumi') {
@@ -451,7 +476,7 @@ workflow NFCORE_SMRNASEQ {
 
     // Files to publish (see the `output` block in main.nf)
     cat_fastq             = CAT_FASTQ.out.reads
-    fastqc_raw            = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_html.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip)
+    fastqc_raw            = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_html.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip, ch_fastqc_raw_reads)
     fastqc_trim           = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_trim_html.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_trim_zip)
     fastp_reports         = ch_fastp_reports
     fastp_logs            = ch_fastp_logs

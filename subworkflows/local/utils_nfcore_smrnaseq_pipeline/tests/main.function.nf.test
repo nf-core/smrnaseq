@@ -403,6 +403,203 @@ nextflow_function {
         }
     }
 
+    // umiParameterError with chelae: with_umi, bc_pattern, umi_extract_tool, chelae_read_structure, umi_dedup_method
+
+    test("Test Function umiParameterError - chelae with fgumi and a read structure") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                input[2] = 'chelae'
+                input[3] = '+T19S12M'
+                input[4] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - chelae needs fgumi") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                input[2] = 'chelae'
+                input[3] = '+T19S12M'
+                input[4] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("'--umi_extract_tool chelae' requires '--umi_dedup_method fgumi'") }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - chelae needs a read structure") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'NNNN'
+                input[2] = 'chelae'
+                input[3] = null
+                input[4] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("requires '--chelae_read_structure'") }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - chelae without --with_umi") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = false
+                input[1] = null
+                input[2] = 'chelae'
+                input[3] = null
+                input[4] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - umitools with fgumi still needs a pattern") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                input[2] = 'umitools'
+                input[3] = null
+                input[4] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("requires '--umitools_bc_pattern'") }
+            )
+        }
+    }
+
+    // umiDedupMethodWarning with strategy and extraction tool: with_umi, umi_dedup_method, umi_dedup_strategy, umi_extract_tool
+
+    test("Test Function umiDedupMethodWarning - fgumi with adjacency") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'fgumi'
+                input[2] = 'adjacency'
+                input[3] = 'umitools'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("'--umi_dedup_method fgumi' is experimental") },
+                { assert function.result.contains("'--umi_dedup_strategy adjacency'") },
+                { assert !function.result.contains("exact UMI matching") },
+                { assert !function.result.contains("chelae") }
+            )
+        }
+    }
+
+    test("Test Function umiDedupMethodWarning - fgumi with chelae") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'fgumi'
+                input[2] = 'identity'
+                input[3] = 'chelae'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("exact UMI matching") },
+                { assert function.result.contains("'--umi_extract_tool chelae'") }
+            )
+        }
+    }
+
+    test("Test Function umiDedupMethodWarning - strategy without fgumi") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'umicollapse'
+                input[2] = 'adjacency'
+                input[3] = 'umitools'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("has no effect without '--umi_dedup_method fgumi'") }
+            )
+        }
+    }
+
     // umiSaturationWarning input: the UMI_FROM_SEQUENCE statistics TSV as text
 
     test("Test Function umiSaturationWarning - saturated") {

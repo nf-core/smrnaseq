@@ -275,14 +275,14 @@ def validateInputParameters() {
     }
 
     // Validate UMI parameters
-    def umi_error = umiParameterError(params.with_umi, params.umitools_bc_pattern)
+    def umi_error = umiParameterError(params.with_umi, params.umitools_bc_pattern, params.umi_extract_tool, params.chelae_read_structure, params.umi_dedup_method)
     if (umi_error) {
         error(umi_error)
     }
     umiDeprecationWarnings(params.skip_umi_extract_before_dedup, params.umi_discard_read).each { message ->
         log.warn(message)
     }
-    def umi_dedup_method_warning = umiDedupMethodWarning(params.with_umi, params.umi_dedup_method)
+    def umi_dedup_method_warning = umiDedupMethodWarning(params.with_umi, params.umi_dedup_method, params.umi_dedup_strategy, params.umi_extract_tool)
     if (umi_dedup_method_warning) {
         log.warn(umi_dedup_method_warning)
     }
@@ -314,22 +314,39 @@ def multiqcMethodsDescriptionError(multiqc_methods_description, skip_multiqc) {
 // Warning for `--umi_dedup_method fgumi`: the method is experimental, and it has no effect without
 // `--with_umi`. Returns a warning message, or null for the default method.
 //
-def umiDedupMethodWarning(with_umi, umi_dedup_method) {
+def umiDedupMethodWarning(with_umi, umi_dedup_method, umi_dedup_strategy = 'identity', umi_extract_tool = 'umitools') {
     if (umi_dedup_method != 'fgumi') {
+        if (with_umi && umi_dedup_strategy != 'identity') {
+            return "'--umi_dedup_strategy ${umi_dedup_strategy}' has no effect without '--umi_dedup_method fgumi': UMICollapse uses '--umitools_method'."
+        }
         return null
     }
     if (!with_umi) {
         return "'--umi_dedup_method fgumi' has no effect without '--with_umi': reads are not deduplicated."
     }
-    return "'--umi_dedup_method fgumi' is experimental: UMI deduplication after alignment to a mature miRNA windows reference with fgumi (exact UMI matching). Reads that do not align to this reference are not deduplicated, '--umitools_method' is not used and no UMI saturation statistics are written. Its behaviour and outputs may change in future releases. See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
+    def strategy = umi_dedup_strategy == 'identity' ? 'exact UMI matching' : "UMIs with one mismatch are merged, '--umi_dedup_strategy ${umi_dedup_strategy}'"
+    def extraction = umi_extract_tool == 'chelae' ? " The UMI is extracted with chelae ('--umi_extract_tool chelae'), which is also experimental and reads the UMI at a fixed position instead of searching for the kit adapter." : ''
+    return "'--umi_dedup_method fgumi' is experimental: UMI deduplication after alignment to a mature miRNA windows reference with fgumi (${strategy}). Reads that do not align to this reference are not deduplicated, '--umitools_method' is not used and no UMI saturation statistics are written.${extraction} Its behaviour and outputs may change in future releases. See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
 }
 
 //
 // Check UMI parameter combinations that cannot work. Returns an error message, or null if the
 // combination is valid (or `--with_umi` is not set).
 //
-def umiParameterError(with_umi, bc_pattern) {
-    if (with_umi && !bc_pattern) {
+def umiParameterError(with_umi, bc_pattern, umi_extract_tool = 'umitools', chelae_read_structure = null, umi_dedup_method = 'umicollapse') {
+    if (!with_umi) {
+        return null
+    }
+    if (umi_extract_tool == 'chelae') {
+        if (umi_dedup_method != 'fgumi') {
+            return "'--umi_extract_tool chelae' requires '--umi_dedup_method fgumi': UMICollapse needs the read names written by umi_tools extract. See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
+        }
+        if (!chelae_read_structure) {
+            return "'--umi_extract_tool chelae' requires '--chelae_read_structure' to describe where the UMI is in the read after adapter trimming (-profile qiaseq sets it for QIAseq miRNA libraries). See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
+        }
+        return null
+    }
+    if (!bc_pattern) {
         return "'--with_umi' requires '--umitools_bc_pattern' to describe where the UMI is in the read (-profile qiaseq sets it for QIAseq miRNA libraries). See https://nf-co.re/smrnaseq/usage#umi-handling"
     }
     return null
