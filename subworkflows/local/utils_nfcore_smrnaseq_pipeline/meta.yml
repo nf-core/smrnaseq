@@ -7,6 +7,7 @@ keywords:
   - initialisation
   - completion
   - samplesheet
+components: []
 input:
   - version:
       type: boolean

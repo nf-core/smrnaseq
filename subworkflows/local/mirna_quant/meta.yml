@@ -16,6 +16,7 @@ components:
   - seqcluster/collapse
   - datatable/merge
   - edger/qc
+  - mirna/ids
   - bam_stats_mirna_mirtop
   - pivot/longer
   - pivot/wider
