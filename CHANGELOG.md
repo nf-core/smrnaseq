@@ -20,7 +20,7 @@ This is a major release. Please check the following points before you update fro
 
 ### Changes
 
-- [[#625]](https://github.com/nf-core/smrnaseq/pull/625) - Release review: bump the version to 3.0.0, raise the minimum Nextflow version to 26.10.7, list all contributors in `manifest.contributors`, and replace a stale "nf-test failed with latest Nextflow version" pull request comment when a re-run passes.
+- [[#625]](https://github.com/nf-core/smrnaseq/pull/625) - Release review: bump the version to 3.0.0, raise the minimum Nextflow version to 26.10.7, list all contributors in `manifest.contributors`, update the nf-core modules and the `bam_stats_mirna_mirtop` subworkflow to their latest versions, and replace a stale "nf-test failed with latest Nextflow version" pull request comment when a re-run passes.
 - [[#536]](https://github.com/nf-core/smrnaseq/pull/536) - Fix a missing Bowtie index in the genome preparation, and update the mirtop and seqcluster modules.
 - [[#543]](https://github.com/nf-core/smrnaseq/pull/543) - Merge the outstanding nf-core template updates.
 - [[#545]](https://github.com/nf-core/smrnaseq/pull/545) - Clarify in the usage docs that `--skip_fastp` skips the adapter trimming step, while UMI runs still use fastp as a length filter after `umi_tools extract` ([#528](https://github.com/nf-core/smrnaseq/issues/528)).
