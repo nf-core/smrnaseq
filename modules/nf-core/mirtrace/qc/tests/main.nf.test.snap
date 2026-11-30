@@ -7,7 +7,7 @@
                         {
                             "id": "test"
                         },
-                        "test_rnaseq_1.fasta:md5,0181296141177654088bbc2a96b29560"
+                        "test.fasta:md5,0181296141177654088bbc2a96b29560"
                     ]
                 ],
                 "html": [
@@ -31,7 +31,7 @@
                         {
                             "id": "test"
                         },
-                        "test_rnaseq_1.fasta:md5,0181296141177654088bbc2a96b29560"
+                        "test.fasta:md5,0181296141177654088bbc2a96b29560"
                     ]
                 ],
                 "tsv": [
@@ -73,7 +73,7 @@
                         {
                             "id": "test"
                         },
-                        "test_rnaseq_1.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
+                        "test.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
                     ]
                 ],
                 "html": [
@@ -97,7 +97,7 @@
                         {
                             "id": "test"
                         },
-                        "test_rnaseq_1.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
+                        "test.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
                     ]
                 ],
                 "tsv": [
@@ -139,7 +139,7 @@
                         {
                             "id": "test"
                         },
-                        "test_rnaseq_1.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "html": [
@@ -163,7 +163,7 @@
                         {
                             "id": "test"
                         },
-                        "test_rnaseq_1.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                        "test.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
                     ]
                 ],
                 "tsv": [

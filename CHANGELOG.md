@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 This is a major release. Please check the following points before you update from 2.4.1:
 
-- **Nextflow >= 26.10.7 is required.** The entries below mention several minimum versions (26.10.5 in #579, 26.04.0 in #596, 26.10.0 in #618), because the requirement changed during development. The final minimum version of this release is 26.10.7.
+- **Nextflow >= 26.10.0 is required.** The entries below mention several minimum versions (26.10.5 in #579, 26.04.0 in #596, 26.10.0 in #618), because the requirement changed during development. The final minimum version of this release is 26.10.0, which the nf-prov plugin needs. CI tests 26.10.0 and 26.10.7.
 - **Unknown parameters now stop the run.** A parameter that the pipeline does not know, given on the command line or in a params file, fails the run instead of printing a warning. Values of the wrong type also fail (#596).
 - **Output paths and names changed.**
   - Deduplicated UMI reads are saved to `umi_dedup/fastq_deduplicated/` instead of `umi_dedup/bam_deduplicated/` (#612).
@@ -20,7 +20,7 @@ This is a major release. Please check the following points before you update fro
 
 ### Changes
 
-- [[#625]](https://github.com/nf-core/smrnaseq/pull/625) - Release review: bump the version to 3.0.0, raise the minimum Nextflow version to 26.10.7, list all contributors in `manifest.contributors`, update the nf-core modules and the `bam_stats_mirna_mirtop` subworkflow to their latest versions, and replace a stale "nf-test failed with latest Nextflow version" pull request comment when a re-run passes.
+- [[#625]](https://github.com/nf-core/smrnaseq/pull/625) - Release review: bump the version to 3.0.0, list all contributors in `manifest.contributors` and in the RO-Crate, and update the nf-core modules and the `bam_stats_mirna_mirtop` subworkflow to their latest versions.
 - [[#536]](https://github.com/nf-core/smrnaseq/pull/536) - Fix a missing Bowtie index in the genome preparation, and update the mirtop and seqcluster modules.
 - [[#543]](https://github.com/nf-core/smrnaseq/pull/543) - Merge the outstanding nf-core template updates.
 - [[#545]](https://github.com/nf-core/smrnaseq/pull/545) - Clarify in the usage docs that `--skip_fastp` skips the adapter trimming step, while UMI runs still use fastp as a length filter after `umi_tools extract` ([#528](https://github.com/nf-core/smrnaseq/issues/528)).

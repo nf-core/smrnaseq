@@ -39,9 +39,8 @@ process MIRTRACE_QC {
     """
 
     stub:
-    // Mirror the real output names: miRTrace names the collapsed FASTA files after the input
-    // read files (without the FASTQ extension) and always writes 7 statistics TSV files
-    // Reads are staged as <id>.fastq.gz, so the output FASTA files are named <id>.fasta
+    // Mirror the real output names: miRTrace always writes 7 statistics TSV files, and the reads
+    // are staged as <id>.fastq.gz, so the collapsed FASTA files are named <id>.fasta
     def fasta_names = ["${meta.id}.fasta"]
     """
     touch mirtrace-report.html
