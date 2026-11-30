@@ -16,7 +16,7 @@ jobs:
         with:
           wait: running
           # The compute environment's default Nextflow is older than manifest.nextflowVersion
-          nextflow-version: "26.10.0"
+          nextflow-version: "26.10.7"
           # Typed params in main.nf need the v2 syntax parser
           syntax-parser: v2
           workspace-id: ${{ vars.TOWER_WORKSPACE_ID }}

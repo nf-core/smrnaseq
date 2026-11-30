@@ -78,9 +78,8 @@ jobs:
           - isMain: false
             profile: "singularity"
         NXF_VER:
-          # Minimum supported version (manifest.nextflowVersion) and current stable; both required.
+          # Minimum supported version (manifest.nextflowVersion), required.
           # latest-everything moves and is continue-on-error.
-          - "26.10.0"
           - "26.10.7"
           - "latest-everything"
     env:
@@ -192,6 +191,7 @@ jobs:
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           mkdir -p pr-comment
           echo "$PR_NUMBER" > pr-comment/pr_number.txt
@@ -205,6 +205,16 @@ jobs:
               echo "> Please check if the failure is expected with newer (edge-)releases of Nextflow or if it needs fixing."
               echo ""
               cat pr-comment-fragments/*.md
+              echo ""
+              echo "See the [full run](${RUN_URL}) for details."
+            } > pr-comment/comment.md
+          elif [ "${RUN_ATTEMPT}" -gt 1 ]; then
+            # A re-run without failures replaces the comment of an earlier attempt, which would
+            # otherwise keep reporting a failure (e.g. after an interrupted spot runner).
+            {
+              echo "## ✅ nf-test passed with latest Nextflow version"
+              echo ""
+              echo "The tests with Nextflow's latest version passed on re-run (attempt ${RUN_ATTEMPT})."
               echo ""
               echo "See the [full run](${RUN_URL}) for details."
             } > pr-comment/comment.md
