@@ -112,7 +112,7 @@
                     "seqcluster": "1.2.9"
                 },
                 "UNTAR_BOWTIE_INDEX": {
-                    "untar": "1.34"
+                    "untar": "1.35"
                 }
             },
             [

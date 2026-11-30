@@ -25,4 +25,5 @@ workflow FASTQ_FIND_MIRNA_MIRDEEP2 {
 
     emit:
     outputs  = MIRDEEP2_MIRDEEP2.out.outputs // channel: [ val(meta), [ bed, csv, html ] ]
+    pdfs     = MIRDEEP2_MIRDEEP2.out.pdfs    // channel: [ val(meta), pdfs_dir ] (not created with -d)
 }
