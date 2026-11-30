@@ -1,9 +1,10 @@
 Changes in component 'nf-core/mirtrace/qc'
 'modules/nf-core/mirtrace/qc/environment.yml' is unchanged
+'modules/nf-core/mirtrace/qc/meta.yml' is unchanged
 Changes in 'mirtrace/qc/main.nf':
 --- modules/nf-core/mirtrace/qc/main.nf
 +++ modules/nf-core/mirtrace/qc/main.nf
-@@ -11,7 +11,7 @@ process MIRTRACE_QC {
+@@ -11,7 +11,7 @@
          'quay.io/biocontainers/mirtrace:1.0.1--0' }"
  
      input:
@@ -12,7 +13,7 @@ Changes in 'mirtrace/qc/main.nf':
      val(mirtrace_species)
  
      output:
-@@ -26,7 +26,8 @@ process MIRTRACE_QC {
+@@ -26,7 +26,8 @@
      task.ext.when == null || task.ext.when
  
      script:
@@ -22,7 +23,17 @@ Changes in 'mirtrace/qc/main.nf':
  
      """
      mirtrace qc  \\
-'modules/nf-core/mirtrace/qc/meta.yml' is unchanged
-'modules/nf-core/mirtrace/qc/tests/main.nf.test' is unchanged
+@@ -40,7 +41,8 @@
+     stub:
+     // Mirror the real output names: miRTrace names the collapsed FASTA files after the input
+     // read files (without the FASTQ extension) and always writes 7 statistics TSV files
+-    def fasta_names = [reads].flatten().collect { read -> read.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '') + '.fasta' }
++    // Reads are staged as <id>.fastq.gz, so the output FASTA files are named <id>.fasta
++    def fasta_names = ["${meta.id}.fasta"]
+     """
+     touch mirtrace-report.html
+     touch mirtrace-results.json
+
 'modules/nf-core/mirtrace/qc/tests/main.nf.test.snap' is unchanged
+'modules/nf-core/mirtrace/qc/tests/main.nf.test' is unchanged
 ************************************************************
