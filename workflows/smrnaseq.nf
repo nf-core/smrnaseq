@@ -350,6 +350,8 @@ workflow NFCORE_SMRNASEQ {
                         )
                         ch_mirdeep2 = ch_mirdeep2.mix(MIRDEEP2_CONSENSUS.out.bed, MIRDEEP2_CONSENSUS.out.tsv)
                 }
+                // Per-miRNA structure PDFs, only created when miRDeep2 runs without -d
+                ch_mirdeep2 = ch_mirdeep2.mix(FASTQ_FIND_MIRNA_MIRDEEP2.out.pdfs)
         }
     }
 

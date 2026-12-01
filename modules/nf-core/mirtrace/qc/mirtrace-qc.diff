@@ -1,9 +1,10 @@
 Changes in component 'nf-core/mirtrace/qc'
 'modules/nf-core/mirtrace/qc/environment.yml' is unchanged
+'modules/nf-core/mirtrace/qc/meta.yml' is unchanged
 Changes in 'mirtrace/qc/main.nf':
 --- modules/nf-core/mirtrace/qc/main.nf
 +++ modules/nf-core/mirtrace/qc/main.nf
-@@ -11,7 +11,7 @@ process MIRTRACE_QC {
+@@ -11,7 +11,7 @@
          'quay.io/biocontainers/mirtrace:1.0.1--0' }"
  
      input:
@@ -12,7 +13,7 @@ Changes in 'mirtrace/qc/main.nf':
      val(mirtrace_species)
  
      output:
-@@ -26,7 +26,8 @@ process MIRTRACE_QC {
+@@ -26,7 +26,8 @@
      task.ext.when == null || task.ext.when
  
      script:
@@ -22,7 +23,77 @@ Changes in 'mirtrace/qc/main.nf':
  
      """
      mirtrace qc  \\
-'modules/nf-core/mirtrace/qc/meta.yml' is unchanged
+@@ -38,9 +39,9 @@
+     """
+ 
+     stub:
+-    // Mirror the real output names: miRTrace names the collapsed FASTA files after the input
+-    // read files (without the FASTQ extension) and always writes 7 statistics TSV files
+-    def fasta_names = [reads].flatten().collect { read -> read.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '') + '.fasta' }
++    // Mirror the real output names: miRTrace always writes 7 statistics TSV files, and the reads
++    // are staged as <id>.fastq.gz, so the collapsed FASTA files are named <id>.fasta
++    def fasta_names = ["${meta.id}.fasta"]
+     """
+     touch mirtrace-report.html
+     touch mirtrace-results.json
+
+Changes in 'mirtrace/qc/tests/main.nf.test.snap':
+--- modules/nf-core/mirtrace/qc/tests/main.nf.test.snap
++++ modules/nf-core/mirtrace/qc/tests/main.nf.test.snap
+@@ -7,7 +7,7 @@
+                         {
+                             "id": "test"
+                         },
+-                        "test_rnaseq_1.fasta:md5,0181296141177654088bbc2a96b29560"
++                        "test.fasta:md5,0181296141177654088bbc2a96b29560"
+                     ]
+                 ],
+                 "html": [
+@@ -31,7 +31,7 @@
+                         {
+                             "id": "test"
+                         },
+-                        "test_rnaseq_1.fasta:md5,0181296141177654088bbc2a96b29560"
++                        "test.fasta:md5,0181296141177654088bbc2a96b29560"
+                     ]
+                 ],
+                 "tsv": [
+@@ -73,7 +73,7 @@
+                         {
+                             "id": "test"
+                         },
+-                        "test_rnaseq_1.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
++                        "test.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
+                     ]
+                 ],
+                 "html": [
+@@ -97,7 +97,7 @@
+                         {
+                             "id": "test"
+                         },
+-                        "test_rnaseq_1.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
++                        "test.fasta:md5,125963c9ee39a49b3a680903e28e7c9d"
+                     ]
+                 ],
+                 "tsv": [
+@@ -139,7 +139,7 @@
+                         {
+                             "id": "test"
+                         },
+-                        "test_rnaseq_1.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
++                        "test.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                     ]
+                 ],
+                 "html": [
+@@ -163,7 +163,7 @@
+                         {
+                             "id": "test"
+                         },
+-                        "test_rnaseq_1.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
++                        "test.fasta:md5,d41d8cd98f00b204e9800998ecf8427e"
+                     ]
+                 ],
+                 "tsv": [
+
 'modules/nf-core/mirtrace/qc/tests/main.nf.test' is unchanged
-'modules/nf-core/mirtrace/qc/tests/main.nf.test.snap' is unchanged
 ************************************************************

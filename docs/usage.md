@@ -346,7 +346,7 @@ The deduplicated inserts are then used for all later steps; the UMI stays in the
 Step 3 can be replaced by an experimental alignment-based deduplication with `--umi_dedup_method fgumi` (see [Experimental: alignment-based deduplication with fgumi](#experimental-alignment-based-deduplication-with-fgumi)). The default, `--umi_dedup_method umicollapse`, is the workflow described above.
 
 > [!NOTE]
-> Before nf-core/smrnaseq 2.5.0, UMICollapse ran on the adapter-trimmed reads before UMI extraction, so it compared insert, kit adapter and UMI together, and `umi_tools extract` ran afterwards. Extracting the UMI first removes sequencing errors in the kit adapter and in sequence after the UMI from the comparison ([#560](https://github.com/nf-core/smrnaseq/issues/560)). `-profile qiaseq` now also works with `--with_umi`.
+> Before nf-core/smrnaseq 3.0.0, UMICollapse ran on the adapter-trimmed reads before UMI extraction, so it compared insert, kit adapter and UMI together, and `umi_tools extract` ran afterwards. Extracting the UMI first removes sequencing errors in the kit adapter and in sequence after the UMI from the comparison ([#560](https://github.com/nf-core/smrnaseq/issues/560)). `-profile qiaseq` now also works with `--with_umi`.
 
 #### QIAseq miRNA
 
