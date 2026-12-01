@@ -183,7 +183,7 @@ workflow NFCORE_SMRNASEQ {
         .combine(ch_phred_offset)
         .collectFile { meta, _reads, adapter, phred ->
         def config_filename = "${meta.id}.data"
-        // MIRTRACE_QC stages the reads as <id>.fastq.gz, so its output FASTA files are named <id>.fasta
+        // MIRTRACE_QC links the reads as <id>.fastq.gz, so its output FASTA files are named <id>.fasta
         [ config_filename, mirtraceConfigLine("${meta.id}.fastq.gz", meta.id, adapter, phred) ]
         }
         .map { config_file ->

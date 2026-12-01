@@ -4,26 +4,22 @@ Changes in component 'nf-core/mirtrace/qc'
 Changes in 'mirtrace/qc/main.nf':
 --- modules/nf-core/mirtrace/qc/main.nf
 +++ modules/nf-core/mirtrace/qc/main.nf
-@@ -11,7 +11,7 @@
-         'quay.io/biocontainers/mirtrace:1.0.1--0' }"
- 
-     input:
--    tuple val(meta), path(reads), path(mirtrace_config)
-+    tuple val(meta), path("${meta.id}.fastq.gz"), path(mirtrace_config)
-     val(mirtrace_species)
- 
-     output:
-@@ -26,7 +26,8 @@
+@@ -26,9 +26,13 @@
      task.ext.when == null || task.ext.when
  
      script:
 -    def mirtrace_mode = mirtrace_config ? "--config ${mirtrace_config}": "${reads}"
-+    // Reads are staged as <id>.fastq.gz, so the output FASTA files are named <id>.fasta
-+    def mirtrace_mode = mirtrace_config ? "--config ${mirtrace_config}": "${meta.id}.fastq.gz"
++    // Reads are linked as <id>.fastq.gz, so the output FASTA files are named <id>.fasta
++    def linked_reads = "${meta.id}.fastq.gz"
++    def mirtrace_mode = mirtrace_config ? "--config ${mirtrace_config}": "${linked_reads}"
  
      """
++    [ -e ${linked_reads} ] || ln -s ${reads} ${linked_reads}
++
      mirtrace qc  \\
-@@ -38,9 +39,9 @@
+         --species ${mirtrace_species} \\
+         --write-fasta \\
+@@ -38,9 +42,9 @@
      """
  
      stub:
@@ -31,7 +27,7 @@ Changes in 'mirtrace/qc/main.nf':
 -    // read files (without the FASTQ extension) and always writes 7 statistics TSV files
 -    def fasta_names = [reads].flatten().collect { read -> read.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '') + '.fasta' }
 +    // Mirror the real output names: miRTrace always writes 7 statistics TSV files, and the reads
-+    // are staged as <id>.fastq.gz, so the collapsed FASTA files are named <id>.fasta
++    // are linked as <id>.fastq.gz, so the collapsed FASTA files are named <id>.fasta
 +    def fasta_names = ["${meta.id}.fasta"]
      """
      touch mirtrace-report.html
