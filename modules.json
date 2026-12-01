@@ -82,7 +82,7 @@
                     },
                     "fgumi/sort": {
                         "branch": "master",
-                        "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
+                        "git_sha": "2cd27071b64049675070e55d777af0aaaae9ea78",
                         "installed_by": ["modules"]
                     },
                     "gawk": {
