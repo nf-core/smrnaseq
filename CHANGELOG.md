@@ -3,8 +3,24 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## v2.5.0 - 2026-11-16
+## v3.0.0 - 2026-12-01 - Silver Cobalt Beagle
 
+### Breaking changes
+
+This is a major release. Please check the following points before you update from 2.4.1:
+
+- **Nextflow >= 26.10.0 is required.** The entries below mention several minimum versions (26.10.5 in #579, 26.04.0 in #596, 26.10.0 in #618), because the requirement changed during development. The final minimum version of this release is 26.10.0, which the nf-prov plugin needs. CI tests 26.10.0 and 26.10.7.
+- **Unknown parameters now stop the run.** A parameter that the pipeline does not know, given on the command line or in a params file, fails the run instead of printing a warning. Values of the wrong type also fail (#596).
+- **Output paths and names changed.**
+  - Deduplicated UMI reads are saved to `umi_dedup/fastq_deduplicated/` instead of `umi_dedup/bam_deduplicated/` (#612).
+  - The miRTrace FASTA files are named `<sample>.fasta` instead of `<sample>.fastp.fasta` (#577).
+- **UMI and QIAseq counts differ from 2.4.1.**
+  - With `--with_umi`, the UMI is now extracted before trimming and deduplication, so the deduplicated counts change (#612).
+  - `-profile qiaseq` now sets `--mirna_forward_only`, so reads are no longer assigned to the reverse complement of a miRNA reference. `--mirna_forward_only false` restores the previous behaviour (#599).
+
+### Changes
+
+- [[#625]](https://github.com/nf-core/smrnaseq/pull/625) - Release review: bump the version to 3.0.0, list all contributors in `manifest.contributors` and in the RO-Crate, and update the nf-core modules and the `bam_stats_mirna_mirtop` subworkflow to their latest versions. The `mirdeep2/mirdeep2` patch for the structure PDFs is now part of the upstream module ([nf-core/modules#13866](https://github.com/nf-core/modules/pull/13866)); a small patch of the `fastq_find_mirna_mirdeep2` subworkflow emits the PDFs for publishing.
 - [[#536]](https://github.com/nf-core/smrnaseq/pull/536) - Fix a missing Bowtie index in the genome preparation, and update the mirtop and seqcluster modules.
 - [[#543]](https://github.com/nf-core/smrnaseq/pull/543) - Merge the outstanding nf-core template updates.
 - [[#545]](https://github.com/nf-core/smrnaseq/pull/545) - Clarify in the usage docs that `--skip_fastp` skips the adapter trimming step, while UMI runs still use fastp as a length filter after `umi_tools extract` ([#528](https://github.com/nf-core/smrnaseq/issues/528)).
