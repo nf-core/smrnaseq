@@ -489,7 +489,6 @@
             "@id": "https://orcid.org/0000-0003-4101-2502",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "phil.ewels@scilifelab.se",
             "name": "Phil Ewels",
             "url": "https://github.com/ewels"
         },
@@ -497,21 +496,18 @@
             "@id": "#d1e68013-13bd-4eb6-a6be-9fa3908ea75b",
             "@type": "Person",
             "affiliation": "National Genomics Infrastructure, Science for Life Laboratory",
-            "email": "chuan.wang@scilifelab.se",
             "name": "Chuan Wang",
             "url": "https://github.com/chuan-wang"
         },
         {
             "@id": "https://orcid.org/0000-0001-9017-591X",
             "@type": "Person",
-            "email": "rickard.hammaren@scilifelab.se",
             "name": "Rickard Hammarén",
             "url": "https://github.com/Hammarn"
         },
         {
             "@id": "https://orcid.org/0000-0002-3859-3249",
             "@type": "Person",
-            "email": "lorena.pantano@gmail.com",
             "name": "Lorena Pantano",
             "url": "https://github.com/lpantano"
         },
@@ -519,7 +515,6 @@
             "@id": "https://orcid.org/0000-0002-6503-2180",
             "@type": "Person",
             "affiliation": "Boehringer Ingelheim",
-            "email": "alex.peltzer@gmail.com",
             "name": "Alexander Peltzer",
             "url": "https://github.com/apeltzer"
         },
@@ -527,7 +522,6 @@
             "@id": "https://orcid.org/0000-0001-9584-7842",
             "@type": "Person",
             "affiliation": "Boehringer Ingelheim",
-            "email": "gregor.sturm@boehringer-ingelheim.com",
             "name": "Gregor Sturm",
             "url": "https://github.com/grst"
         },
@@ -535,7 +529,6 @@
             "@id": "https://orcid.org/0000-0001-6755-9763",
             "@type": "Person",
             "affiliation": "ZS",
-            "email": "18577080+atrigila@users.noreply.github.com",
             "name": "Anabella Trigila",
             "url": "https://github.com/atrigila"
         },
@@ -550,14 +543,12 @@
             "@id": "https://orcid.org/0000-0002-1541-042X",
             "@type": "Person",
             "affiliation": "CRG",
-            "email": "kadomu@gmail.com",
             "name": "Jose Espinosa-Carrasco",
             "url": "https://github.com/JoseEspinosa"
         },
         {
             "@id": "#400d3c66-7474-4b50-bcd6-222cf3982f9f",
             "@type": "Person",
-            "email": "contact.cmohr@gmail.com",
             "name": "Christopher Mohr",
             "url": "https://github.com/christopher-mohr"
         },
@@ -570,7 +561,6 @@
         {
             "@id": "https://orcid.org/0000-0002-5228-985X",
             "@type": "Person",
-            "email": "kevin.menden@t-online.de",
             "name": "Kevin Menden",
             "url": "https://github.com/KevinMenden"
         },
@@ -578,7 +568,6 @@
             "@id": "#32eb2b68-17ba-42b6-acc3-ec82fac02904",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "drpatelh@users.noreply.github.com",
             "name": "Harshil Patel",
             "url": "https://github.com/drpatelh"
         },
@@ -586,7 +575,6 @@
             "@id": "https://orcid.org/0000-0001-7161-2387",
             "@type": "Person",
             "affiliation": "Computomics GmbH",
-            "email": "christian.kubica@computomics.com",
             "name": "Christian Kubica",
             "url": "https://github.com/CKComputomics"
         },
@@ -601,7 +589,6 @@
             "@id": "https://orcid.org/0000-0001-5116-4150",
             "@type": "Person",
             "affiliation": "The Roslin Institute",
-            "email": "sguizard@ed.ac.uk",
             "name": "Sébastien Guizard",
             "url": "https://github.com/sguizard"
         },
@@ -609,7 +596,6 @@
             "@id": "https://orcid.org/0000-0003-2827-9261",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "max.u.garcia@gmail.com",
             "name": "Maxime U Garcia",
             "url": "https://github.com/maxulysse"
         },
@@ -617,7 +603,6 @@
             "@id": "https://orcid.org/0000-0002-8721-2350",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "rob.syme@gmail.com",
             "name": "Robert Syme",
             "url": "https://github.com/robsyme"
         },
@@ -625,7 +610,6 @@
             "@id": "#7de4524d-ca79-4b37-af1c-72ec4b146966",
             "@type": "Person",
             "affiliation": "Istituto Italiano di Tecnologia",
-            "email": "26252284+piplus2@users.noreply.github.com",
             "name": "Paolo Inglese",
             "url": "https://github.com/piplus2"
         },
@@ -633,14 +617,12 @@
             "@id": "#d8b96386-e04e-45e9-bfa4-01dad212eb05",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "12817534+adamrtalbot@users.noreply.github.com",
             "name": "Adam Talbot",
             "url": "https://github.com/adamrtalbot"
         },
         {
             "@id": "#f141e831-c163-4207-b6a3-4badf70f0213",
             "@type": "Person",
-            "email": "danielsson.erik.0@gmail.com",
             "name": "Erik Danielsson",
             "url": "https://github.com/ErikDanielsson"
         },
@@ -648,14 +630,12 @@
             "@id": "https://orcid.org/0000-0002-6550-3384",
             "@type": "Person",
             "affiliation": "Medical University of Lodz",
-            "email": "konrad@konsta.com.pl",
             "name": "Konrad Stawiski",
             "url": "https://github.com/kstawiski"
         },
         {
             "@id": "#3caeaf5c-f434-47c6-a368-20378e4afaad",
             "@type": "Person",
-            "email": "155591053+delfiterradas@users.noreply.github.com",
             "name": "Delfina Terradas",
             "url": "https://github.com/delfiterradas"
         },
@@ -663,7 +643,6 @@
             "@id": "https://orcid.org/0000-0002-0599-1267",
             "@type": "Person",
             "affiliation": "INSERM",
-            "email": "sarahqd@gmail.com",
             "name": "Sarah Djebali",
             "url": "https://github.com/sdjebali"
         },
@@ -671,14 +650,12 @@
             "@id": "#aac3cf6f-44fc-4251-abe7-ab4324e8b885",
             "@type": "Person",
             "affiliation": "Duke-NUS Medical School",
-            "email": "contact.cmohr@gmail.com",
             "name": "Chris",
             "url": "https://github.com/kopichris"
         },
         {
             "@id": "#33a52892-3fa3-4dd6-89c8-2ae16e9ae51e",
             "@type": "Person",
-            "email": "pernilla.ericsson@scilifelab.se",
             "name": "Pernilla Ericsson",
             "url": "https://github.com/pericsson"
         },
@@ -686,14 +663,12 @@
             "@id": "https://orcid.org/0000-0002-5599-5565",
             "@type": "Person",
             "affiliation": "SciLifeLab Data Centre",
-            "email": "mashehu@users.noreply.github.com",
             "name": "Matthias Hörtenhuber",
             "url": "https://github.com/mashehu"
         },
         {
             "@id": "#33fd8f84-bf10-4a3f-a3f3-5d18fb89e45c",
             "@type": "Person",
-            "email": "abartlett@nextrna.com",
             "name": "Alex Bartlett",
             "url": "https://github.com/abartlett004"
         },
@@ -701,28 +676,24 @@
             "@id": "https://orcid.org/0000-0001-6110-5824",
             "@type": "Person",
             "affiliation": "Leibniz Institute of Virology",
-            "email": "fabian.hausmann@zmnh.uni-hamburg.de",
             "name": "Fabian Hausmann",
             "url": "https://github.com/fhausmann"
         },
         {
             "@id": "#ed913406-f949-42e8-8cf9-1b713424afb3",
             "@type": "Person",
-            "email": "miles.benton84@gmail.com",
             "name": "Miles",
             "url": "https://github.com/sirselim"
         },
         {
             "@id": "#80e91cea-f064-4d98-b402-e758d23cdad0",
             "@type": "Person",
-            "email": "omeally@gmail.com",
             "name": "Denis OMeally",
             "url": "https://github.com/drejom"
         },
         {
             "@id": "#22472b42-73fb-4a43-9876-65881fefe3ca",
             "@type": "Person",
-            "email": "MBender1992@web.de",
             "name": "MBender1992",
             "url": "https://github.com/MBender1992"
         },
@@ -736,14 +707,12 @@
             "@id": "#90d1e90c-b8e0-4349-922a-4e68556fdb71",
             "@type": "Person",
             "affiliation": "Memorial University",
-            "email": "tianq@mun.ca",
             "name": "Tian Qin",
             "url": "https://github.com/karmaout"
         },
         {
             "@id": "#33b93e60-8ef9-4ebd-9372-596e2cf0d533",
             "@type": "Person",
-            "email": "kkeys@ambys.com",
             "name": "Kevin L. Keys",
             "url": "https://github.com/klkeys"
         },
@@ -756,7 +725,6 @@
         {
             "@id": "https://orcid.org/0000-0003-0776-6714",
             "@type": "Person",
-            "email": "47867488+wbau@users.noreply.github.com",
             "name": "Witold Bauer",
             "url": "https://github.com/wbau"
         },
@@ -764,21 +732,18 @@
             "@id": "https://orcid.org/0000-0003-3220-0253",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "paolo.ditommaso@gmail.com",
             "name": "Paolo Di Tommaso",
             "url": "https://github.com/pditommaso"
         },
         {
             "@id": "https://orcid.org/0000-0002-2403-2221",
             "@type": "Person",
-            "email": "mike@steinbaugh.com",
             "name": "Michael Steinbaugh",
             "url": "https://github.com/mjsteinbaugh"
         },
         {
             "@id": "#4b214767-1e0a-41a6-a9d7-ee0378943c37",
             "@type": "Person",
-            "email": "mzarowiecki@gmail.com",
             "name": "MagdalenaZZ",
             "url": "https://github.com/MagdalenaZZ"
         },
@@ -786,7 +751,6 @@
             "@id": "#ee5d81ee-501a-43b4-a96c-c14689d29990",
             "@type": "Person",
             "affiliation": "ZS Associates",
-            "email": "felipemarques89@gmail.com",
             "name": "Felipe Marques de Almeida",
             "url": "https://github.com/fmalmeida"
         },
@@ -799,7 +763,6 @@
         {
             "@id": "https://orcid.org/0000-0001-7410-6295",
             "@type": "Person",
-            "email": "charles.plessy@oist.jp",
             "name": "Charles Plessy",
             "url": "https://github.com/charles-plessy"
         },
@@ -813,14 +776,12 @@
             "@id": "#9f54992a-7daf-4c22-9d70-c1dba391e461",
             "@type": "Person",
             "affiliation": "Seqera",
-            "email": "marcel.ribeiro-dantas@curie.fr",
             "name": "Marcel Ribeiro-Dantas",
             "url": "https://github.com/mribeirodantas"
         },
         {
             "@id": "#26086db7-d9b2-4093-abe4-3f88486d2aac",
             "@type": "Person",
-            "email": "302607731+sapunyangkut@users.noreply.github.com",
             "name": "sapunyangkut",
             "url": "https://github.com/sapunyangkut"
         }
