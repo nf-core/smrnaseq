@@ -11,7 +11,7 @@ process MIRTRACE_QC {
         'quay.io/biocontainers/mirtrace:1.0.1--0' }"
 
     input:
-    tuple val(meta), path("${meta.id}.fastq.gz"), path(mirtrace_config)
+    tuple val(meta), path(reads), path(mirtrace_config)
     val(mirtrace_species)
 
     output:
@@ -26,10 +26,18 @@ process MIRTRACE_QC {
     task.ext.when == null || task.ext.when
 
     script:
-    // Reads are staged as <id>.fastq.gz, so the output FASTA files are named <id>.fasta
-    def mirtrace_mode = mirtrace_config ? "--config ${mirtrace_config}": "${meta.id}.fastq.gz"
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    // miRTrace names its collapsed FASTA files after the input read files. A single read file is
+    // linked as <prefix>.fastq[.gz], so the FASTA files are named <prefix>.fasta; a config file
+    // can use this name too. Several read files keep their names.
+    def read_files = [reads].flatten()
+    def linked_reads = read_files.size() == 1 ? "${prefix}.fastq${read_files[0].name.endsWith('.gz') ? '.gz' : ''}" : ''
+    def link_reads = linked_reads ? "[ -e ${linked_reads} ] || ln -s ${reads} ${linked_reads}" : ''
+    def mirtrace_mode = mirtrace_config ? "--config ${mirtrace_config}" : (linked_reads ?: read_files.join(' '))
 
     """
+    ${link_reads}
+
     mirtrace qc  \\
         --species ${mirtrace_species} \\
         --write-fasta \\
@@ -39,9 +47,12 @@ process MIRTRACE_QC {
     """
 
     stub:
-    // Mirror the real output names: miRTrace always writes 7 statistics TSV files, and the reads
-    // are staged as <id>.fastq.gz, so the collapsed FASTA files are named <id>.fasta
-    def fasta_names = ["${meta.id}.fasta"]
+    def prefix = task.ext.prefix ?: "${meta.id}"
+    // Mirror the real output names: miRTrace always writes 7 statistics TSV files and names the
+    // collapsed FASTA files after the read files (without the FASTQ extension). A single read
+    // file is linked as <prefix>.fastq[.gz], so its FASTA files are named <prefix>.fasta
+    def read_files = [reads].flatten()
+    def fasta_names = read_files.size() == 1 ? ["${prefix}.fasta"] : read_files.collect { read -> read.name.replaceFirst(/\.(fastq|fq)(\.gz)?$/, '') + '.fasta' }
     """
     touch mirtrace-report.html
     touch mirtrace-results.json

@@ -52,7 +52,7 @@
                     },
                     "chelae/trim": {
                         "branch": "master",
-                        "git_sha": "26c46d3e587304151bdd66961ef60a4c8a990419",
+                        "git_sha": "9027e1f25f200c632e212f41415b02c156226cd7",
                         "installed_by": ["modules"]
                     },
                     "fastp": {
@@ -122,9 +122,8 @@
                     },
                     "mirtrace/qc": {
                         "branch": "master",
-                        "git_sha": "eb52f21fa57fb025c3ce449bedf7d84e34bd07dc",
-                        "installed_by": ["modules"],
-                        "patch": "modules/nf-core/mirtrace/qc/mirtrace-qc.diff"
+                        "git_sha": "42f726bd880e4ffb0a1ffaffdc4e75b909e6f91a",
+                        "installed_by": ["modules"]
                     },
                     "multiqc": {
                         "branch": "master",
