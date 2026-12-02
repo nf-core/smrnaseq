@@ -1,0 +1,16 @@
+Changes in component 'nf-core/fastq_find_mirna_mirdeep2'
+'subworkflows/nf-core/fastq_find_mirna_mirdeep2/meta.yml' is unchanged
+Changes in 'fastq_find_mirna_mirdeep2/main.nf':
+--- subworkflows/nf-core/fastq_find_mirna_mirdeep2/main.nf
++++ subworkflows/nf-core/fastq_find_mirna_mirdeep2/main.nf
+@@ -25,4 +25,5 @@
+ 
+     emit:
+     outputs  = MIRDEEP2_MIRDEEP2.out.outputs // channel: [ val(meta), [ bed, csv, html ] ]
++    pdfs     = MIRDEEP2_MIRDEEP2.out.pdfs    // channel: [ val(meta), pdfs_dir ] (not created with -d)
+ }
+
+'subworkflows/nf-core/fastq_find_mirna_mirdeep2/tests/main.nf.test.snap' is unchanged
+'subworkflows/nf-core/fastq_find_mirna_mirdeep2/tests/nextflow.config' is unchanged
+'subworkflows/nf-core/fastq_find_mirna_mirdeep2/tests/main.nf.test' is unchanged
+************************************************************

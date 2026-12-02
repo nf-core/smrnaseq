@@ -1,7 +1,7 @@
 {
     "-profile test_contamination_tech_reps": {
         "content": [
-            103,
+            104,
             {
                 "BLAT_CDNA": {
                     "blat": "39x1"
@@ -10,45 +10,57 @@
                     "blat": "39x1"
                 },
                 "BOWTIE2_ALIGN_CDNA": {
-                    "bowtie2": "2.5.4",
-                    "pigz": 2.8,
-                    "samtools": 1.21
+                    "bowtie2": "2.5.5",
+                    "pigz": "2.8",
+                    "samtools": "1.24"
                 },
                 "BOWTIE2_ALIGN_NCRNA": {
-                    "bowtie2": "2.5.4",
-                    "pigz": 2.8,
-                    "samtools": 1.21
+                    "bowtie2": "2.5.5",
+                    "pigz": "2.8",
+                    "samtools": "1.24"
                 },
                 "BOWTIE2_ALIGN_TRNA": {
-                    "bowtie2": "2.5.4",
-                    "pigz": 2.8,
-                    "samtools": 1.21
+                    "bowtie2": "2.5.5",
+                    "pigz": "2.8",
+                    "samtools": "1.24"
                 },
                 "BOWTIE_MAP_HAIRPIN": {
                     "bowtie": "1.3.1",
-                    "samtools": 1.21
+                    "gzip": "1.12",
+                    "samtools": "1.21"
                 },
                 "BOWTIE_MAP_MATURE": {
                     "bowtie": "1.3.1",
-                    "samtools": 1.21
+                    "gzip": "1.12",
+                    "samtools": "1.21"
                 },
                 "BOWTIE_MAP_SEQCLUSTER": {
                     "bowtie": "1.3.1",
-                    "samtools": 1.21
+                    "gzip": "1.12",
+                    "samtools": "1.21"
                 },
                 "CAT_FASTQ": {
-                    "cat": 9.5
+                    "cat": "9.5"
                 },
                 "DATATABLE_MERGE": {
                     "r-base": "3.6.2"
                 },
+                "EDGER_QC": {
+                    "data.table": "1.14.10",
+                    "edgeR": "4.0.2",
+                    "gplots": "3.1.3.1",
+                    "limma": "3.58.1",
+                    "methods": "4.3.2",
+                    "r-base": "4.3.2",
+                    "statmod": "1.5.0"
+                },
                 "FASTP": {
-                    "fastp": "1.0.1"
+                    "fastp": "1.4.0"
                 },
                 "FILTER_STATS": {
-                    "GNU coreutils": 9.4,
+                    "GNU coreutils": "9.4",
                     "gawk": "5.3.0",
-                    "gzip": 1.12
+                    "gzip": "1.12"
                 },
                 "FORMAT_HAIRPIN": {
                     "fastx_toolkit": "0.0.14"
@@ -57,13 +69,13 @@
                     "fastx_toolkit": "0.0.14"
                 },
                 "GAWK_CDNA": {
-                    "gawk": "5.3.0"
+                    "gawk": "5.3.1"
                 },
                 "GAWK_NCRNA": {
-                    "gawk": "5.3.0"
+                    "gawk": "5.3.1"
                 },
                 "INDEX_CDNA": {
-                    "bowtie2": "2.5.4"
+                    "bowtie2": "2.5.5"
                 },
                 "INDEX_HAIRPIN": {
                     "bowtie": "1.3.1"
@@ -72,10 +84,17 @@
                     "bowtie": "1.3.1"
                 },
                 "INDEX_NCRNA": {
-                    "bowtie2": "2.5.4"
+                    "bowtie2": "2.5.5"
                 },
                 "INDEX_TRNA": {
-                    "bowtie2": "2.5.4"
+                    "bowtie2": "2.5.5"
+                },
+                "MIRNA_IDS": {
+                    "r-base": "3.6.2"
+                },
+                "MIRNA_REFERENCE": {
+                    "genome_build": "GRCh38",
+                    "miRBase": "v22"
                 },
                 "MIRTOP_COUNTS": {
                     "mirtop": "0.4.30"
@@ -111,37 +130,37 @@
                     "vroom": "1.6.5"
                 },
                 "SAMTOOLS_FLAGSTAT": {
-                    "samtools": "1.22.1"
+                    "samtools": "1.25"
                 },
                 "SAMTOOLS_IDXSTATS": {
-                    "samtools": "1.22.1"
+                    "samtools": "1.25"
                 },
                 "SAMTOOLS_INDEX": {
-                    "samtools": "1.22.1"
+                    "samtools": "1.25"
                 },
                 "SAMTOOLS_SORT": {
-                    "samtools": "1.22.1"
+                    "samtools": "1.25"
                 },
                 "SAMTOOLS_STATS": {
-                    "samtools": "1.22.1"
+                    "samtools": "1.25"
                 },
                 "SEQCLUSTER_COLLAPSE": {
                     "seqcluster": "1.2.9"
                 },
                 "SEQKIT_GREP_CDNA": {
-                    "seqkit": "2.9.0"
+                    "seqkit": "2.13.0"
                 },
                 "SEQKIT_GREP_NCRNA": {
-                    "seqkit": "2.9.0"
+                    "seqkit": "2.13.0"
                 },
                 "STATS_GAWK_CDNA": {
-                    "gawk": "5.3.0"
+                    "gawk": "5.3.1"
                 },
                 "STATS_GAWK_NCRNA": {
-                    "gawk": "5.3.0"
+                    "gawk": "5.3.1"
                 },
                 "STATS_GAWK_TRNA": {
-                    "gawk": "5.3.0"
+                    "gawk": "5.3.1"
                 }
             },
             [
@@ -162,6 +181,8 @@
                 "bowtie_index/mirna_mature/bowtie/mature.4.ebwt",
                 "bowtie_index/mirna_mature/bowtie/mature.rev.1.ebwt",
                 "bowtie_index/mirna_mature/bowtie/mature.rev.2.ebwt",
+                "cat_fastq",
+                "cat_fastq/Clone1_N1.merged.fastq.gz",
                 "contaminant_filter",
                 "contaminant_filter/filter",
                 "contaminant_filter/filter/Clone1_N1.contamination_mqc.yaml",
@@ -171,6 +192,10 @@
                 "contaminant_filter/filter/Clone1_N3_trimmed.contamination_mqc.yaml",
                 "contaminant_filter/filter/Clone1_N3_trimmed.filtered.fastq.gz",
                 "fastp",
+                "fastp/fastq",
+                "fastp/fastq/Clone1_N1.fastp.fastq.gz",
+                "fastp/fastq/Clone1_N1_trimmed.fastp.fastq.gz",
+                "fastp/fastq/Clone1_N3_trimmed.fastp.fastq.gz",
                 "fastp/on_raw",
                 "fastp/on_raw/Clone1_N1.fastp.html",
                 "fastp/on_raw/Clone1_N1.fastp.json",
@@ -269,6 +294,7 @@
                 "mirna_quant/edger_qc/mature_logtpm.txt",
                 "mirna_quant/edger_qc/mature_normalized_CPM.txt",
                 "mirna_quant/edger_qc/mature_unmapped_read_counts.txt",
+                "mirna_quant/mirna_ids.tsv",
                 "mirna_quant/mirtop",
                 "mirna_quant/mirtop/export",
                 "mirna_quant/mirtop/export/Clone1_N1_mirtop_rawData.tsv",
@@ -302,9 +328,9 @@
                 "mirtrace/Clone1_N1/mirtrace-stats-qcstatus.tsv",
                 "mirtrace/Clone1_N1/mirtrace-stats-rnatype.tsv",
                 "mirtrace/Clone1_N1/qc_passed_reads.all.collapsed",
-                "mirtrace/Clone1_N1/qc_passed_reads.all.collapsed/Clone1_N1.fastp.fasta",
+                "mirtrace/Clone1_N1/qc_passed_reads.all.collapsed/Clone1_N1.fasta",
                 "mirtrace/Clone1_N1/qc_passed_reads.rnatype_unknown.collapsed",
-                "mirtrace/Clone1_N1/qc_passed_reads.rnatype_unknown.collapsed/Clone1_N1.fastp.fasta",
+                "mirtrace/Clone1_N1/qc_passed_reads.rnatype_unknown.collapsed/Clone1_N1.fasta",
                 "mirtrace/Clone1_N1_trimmed",
                 "mirtrace/Clone1_N1_trimmed/mirtrace-report.html",
                 "mirtrace/Clone1_N1_trimmed/mirtrace-results.json",
@@ -316,9 +342,9 @@
                 "mirtrace/Clone1_N1_trimmed/mirtrace-stats-qcstatus.tsv",
                 "mirtrace/Clone1_N1_trimmed/mirtrace-stats-rnatype.tsv",
                 "mirtrace/Clone1_N1_trimmed/qc_passed_reads.all.collapsed",
-                "mirtrace/Clone1_N1_trimmed/qc_passed_reads.all.collapsed/Clone1_N1_trimmed.fastp.fasta",
+                "mirtrace/Clone1_N1_trimmed/qc_passed_reads.all.collapsed/Clone1_N1_trimmed.fasta",
                 "mirtrace/Clone1_N1_trimmed/qc_passed_reads.rnatype_unknown.collapsed",
-                "mirtrace/Clone1_N1_trimmed/qc_passed_reads.rnatype_unknown.collapsed/Clone1_N1_trimmed.fastp.fasta",
+                "mirtrace/Clone1_N1_trimmed/qc_passed_reads.rnatype_unknown.collapsed/Clone1_N1_trimmed.fasta",
                 "mirtrace/Clone1_N3_trimmed",
                 "mirtrace/Clone1_N3_trimmed/mirtrace-report.html",
                 "mirtrace/Clone1_N3_trimmed/mirtrace-results.json",
@@ -330,9 +356,9 @@
                 "mirtrace/Clone1_N3_trimmed/mirtrace-stats-qcstatus.tsv",
                 "mirtrace/Clone1_N3_trimmed/mirtrace-stats-rnatype.tsv",
                 "mirtrace/Clone1_N3_trimmed/qc_passed_reads.all.collapsed",
-                "mirtrace/Clone1_N3_trimmed/qc_passed_reads.all.collapsed/Clone1_N3_trimmed.fastp.fasta",
+                "mirtrace/Clone1_N3_trimmed/qc_passed_reads.all.collapsed/Clone1_N3_trimmed.fasta",
                 "mirtrace/Clone1_N3_trimmed/qc_passed_reads.rnatype_unknown.collapsed",
-                "mirtrace/Clone1_N3_trimmed/qc_passed_reads.rnatype_unknown.collapsed/Clone1_N3_trimmed.fastp.fasta",
+                "mirtrace/Clone1_N3_trimmed/qc_passed_reads.rnatype_unknown.collapsed/Clone1_N3_trimmed.fasta",
                 "pipeline_info",
                 "pipeline_info/nf_core_smrnaseq_software_mqc_versions.yml"
             ],
@@ -349,85 +375,87 @@
                 "mature.4.ebwt:md5,78260e9dde22d8f31622c77d71bbb605",
                 "mature.rev.1.ebwt:md5,0520d43b6b75328f3c30254a2d6baa18",
                 "mature.rev.2.ebwt:md5,ab52bc362b4c382cf213a71219e9efee",
-                "Clone1_N1.contamination_mqc.yaml:md5,7b4e3beac9eb57462d66f17bd0d33ddd",
-                "Clone1_N1_trimmed.contamination_mqc.yaml:md5,a43f0e60ee0cc46f0c12109ef4c1e3f2",
-                "Clone1_N3_trimmed.contamination_mqc.yaml:md5,dadbf8c32f3f2013931a089a32436078",
-                "Clone1_N1.fastp.json:md5,d8c74e5965300da60ab1a483f378dd68",
-                "Clone1_N1_trimmed.fastp.json:md5,9c163c2000e2239c7bbfd6760591edd1",
-                "Clone1_N3_trimmed.fastp.json:md5,23e77b25880429e5597fc8d9961aef8d",
-                "Clone1_N1_mature_hairpin.sorted.flagstat:md5,7e1e44f236ffad16e6a2e9fef98f47e7",
-                "Clone1_N1_mature_hairpin.sorted.idxstats:md5,f8ff313cd58059204e2297ee9cf8e7eb",
-                "Clone1_N1_mature_hairpin.sorted.stats:md5,014a45500d133384072d6e0a75b61db2",
-                "Clone1_N1_trimmed_mature_hairpin.sorted.flagstat:md5,917e2514fe559a0b3063035b20ac71ff",
-                "Clone1_N1_trimmed_mature_hairpin.sorted.idxstats:md5,6f398581eca712f97d4d989ddb36e54b",
-                "Clone1_N1_trimmed_mature_hairpin.sorted.stats:md5,b07d667f09c7362b76e40dfe466882b9",
-                "Clone1_N3_trimmed_mature_hairpin.sorted.flagstat:md5,d2cbebf003cf9e591335dd2cee09bba9",
-                "Clone1_N3_trimmed_mature_hairpin.sorted.idxstats:md5,b435fa3723a7e16de29d64dc02a58dfe",
-                "Clone1_N3_trimmed_mature_hairpin.sorted.stats:md5,01b8cb8dc27d7cef00f947ad7b387433",
-                "Clone1_N1_mature.sorted.flagstat:md5,5e8ddcb2973d6d2da61cba2f4931754f",
-                "Clone1_N1_mature.sorted.idxstats:md5,fd1239d0543c48647dbd5b9acea5fa7c",
-                "Clone1_N1_mature.sorted.stats:md5,bbefb50357c215f66c1ddd98ce97f4bf",
-                "Clone1_N1_trimmed_mature.sorted.flagstat:md5,e5ee3457cd5b1a401a2acfe799055598",
-                "Clone1_N1_trimmed_mature.sorted.idxstats:md5,2a0b59bce5a5c7ac635a53c8a747cada",
-                "Clone1_N1_trimmed_mature.sorted.stats:md5,ca05a09388d8babfa1da4313b3c5756d",
-                "Clone1_N3_trimmed_mature.sorted.flagstat:md5,b2be77bf178b95c9ee8749323f49ac5c",
-                "Clone1_N3_trimmed_mature.sorted.idxstats:md5,0946b246bdd116779f710dfc9e51baea",
-                "Clone1_N3_trimmed_mature.sorted.stats:md5,a603d607cd63313eab3c117941845d9b",
+                "Clone1_N1.merged.fastq.gz:md5,72ace417f6f26cab6bb6d0293037452d",
+                "Clone1_N1.contamination_mqc.yaml:md5,d7bb02a5b103b90b1be3294a19a0b81d",
+                "Clone1_N1_trimmed.contamination_mqc.yaml:md5,e5f8560bd0c126f532a0bd9642f396af",
+                "Clone1_N3_trimmed.contamination_mqc.yaml:md5,23988d6e42a0df48dfa5542fda69bee9",
+                "Clone1_N1.fastp.fastq.gz:md5,065a9d5dccaf816535824a623571852c",
+                "Clone1_N1_trimmed.fastp.fastq.gz:md5,3f5b8c7a3643de6111344557ff8dcceb",
+                "Clone1_N3_trimmed.fastp.fastq.gz:md5,b4c83a3740da95d430540ced27bb2497",
+                "Clone1_N1_mature_hairpin.sorted.flagstat:md5,4bb76ff9694fa931ab2e7eb7a72113ef",
+                "Clone1_N1_mature_hairpin.sorted.idxstats:md5,a49cd85be650585f77fe22b6cc288d4e",
+                "Clone1_N1_mature_hairpin.sorted.stats:md5,72098833a1be142d766b2d88e68b2c30",
+                "Clone1_N1_trimmed_mature_hairpin.sorted.flagstat:md5,7909ccfdd3fbf33c1f677b59cf3f4e5c",
+                "Clone1_N1_trimmed_mature_hairpin.sorted.idxstats:md5,93ca0d0557484d6d503aa64326e7785c",
+                "Clone1_N1_trimmed_mature_hairpin.sorted.stats:md5,d0ca639e9ecb4f4aec5061799a8e16cc",
+                "Clone1_N3_trimmed_mature_hairpin.sorted.flagstat:md5,31cb3fbecc32bc4fa2db2ab089a7e95a",
+                "Clone1_N3_trimmed_mature_hairpin.sorted.idxstats:md5,da4906b8db406b4a93d6a44dcf1b7198",
+                "Clone1_N3_trimmed_mature_hairpin.sorted.stats:md5,3037d6839d43b045d3f302b3e8979963",
+                "Clone1_N1_mature.sorted.flagstat:md5,522c88db721f7dd1d05250ea8a358a3f",
+                "Clone1_N1_mature.sorted.idxstats:md5,3445e1db62d8a199444d47a4e97cb9e3",
+                "Clone1_N1_mature.sorted.stats:md5,881fc8c0b1a557fed8d55d8801e69297",
+                "Clone1_N1_trimmed_mature.sorted.flagstat:md5,9a7e0f484cf8d484a3021bfa50318f47",
+                "Clone1_N1_trimmed_mature.sorted.idxstats:md5,4129c3c70f292855f06396756f3e6210",
+                "Clone1_N1_trimmed_mature.sorted.stats:md5,96b23a84a78b600b5754a0c4244a9454",
+                "Clone1_N3_trimmed_mature.sorted.flagstat:md5,359fa98b24af2903ca3837ae27f482c5",
+                "Clone1_N3_trimmed_mature.sorted.idxstats:md5,3a1862ac42813e108094a04fe2f53f20",
+                "Clone1_N3_trimmed_mature.sorted.stats:md5,97bff781d1b4216a14d7ace8a0d39c32",
+                "mirna_ids.tsv:md5,07511ed87b342771cc6bcbc2cfed55e9",
                 "hairpin.fa_igenome.fa:md5,5fb538f60d5288846600dba31010251e",
                 "hairpin.fa_igenome.fa_idx.fa:md5,482b0327b0c1e36748c1ee3d3be9be77",
                 "mature.fa_igenome.fa:md5,ef4cabcbea05adf334ba6891a50c951a",
                 "mature.fa_igenome.fa_idx.fa:md5,ef4cabcbea05adf334ba6891a50c951a",
                 "mirtrace-stats-contamination_basic.tsv:md5,34005177b3038da76236b5d8fb468825",
                 "mirtrace-stats-contamination_detailed.tsv:md5,141f6f46a4f9fcfac91303c125a2fc75",
-                "mirtrace-stats-length.tsv:md5,2cbf0ea9c681da0a2deba47c4dc75bb2",
-                "mirtrace-stats-mirna-complexity.tsv:md5,4dd00290cb13bf3c755aa05d8eb45aa8",
-                "mirtrace-stats-phred.tsv:md5,6bd880d02106e40824d6566ef3cae7ba",
-                "mirtrace-stats-qcstatus.tsv:md5,9a5f52f6f92185bd9128a54f9f668c9f",
-                "mirtrace-stats-rnatype.tsv:md5,660c56970ca96a6215dc1acd670d4c46",
-                "Clone1_N1.fastp.fasta:md5,775778d34b3506ee6a870899ae6a30b4",
-                "Clone1_N1.fastp.fasta:md5,7e99c261bf6b932a46164e071f2cfd62",
+                "mirtrace-stats-length.tsv:md5,0de85b62a6c3853e3d57bcfa7ed19ec5",
+                "mirtrace-stats-mirna-complexity.tsv:md5,25584a62bca836e21a244237c74a9c33",
+                "mirtrace-stats-phred.tsv:md5,08afd06bfa056e34d2fed6e91a1aac8c",
+                "mirtrace-stats-qcstatus.tsv:md5,a7a2271f042ade06bb2be54b878e8ef9",
+                "mirtrace-stats-rnatype.tsv:md5,9700a7433ed139cd3356cd8656802514",
+                "Clone1_N1.fasta:md5,b33a3551b985676103571af5890773be",
+                "Clone1_N1.fasta:md5,4d0ba247081da3a21c9b748c65912e2c",
                 "mirtrace-stats-contamination_basic.tsv:md5,307eceb1b067f014aaad9e09263cebfc",
                 "mirtrace-stats-contamination_detailed.tsv:md5,c1af2894292fcd3242fe27a4adcaef49",
-                "mirtrace-stats-length.tsv:md5,1c5e8dac2e8613fab04308119ad5320d",
-                "mirtrace-stats-mirna-complexity.tsv:md5,035c0f00eb3f25326d9c937213243eb2",
-                "mirtrace-stats-phred.tsv:md5,80acda1a4adfed8729d1d8754e29c184",
-                "mirtrace-stats-qcstatus.tsv:md5,f31a85a805d20a9aa8b22e237c546b4d",
-                "mirtrace-stats-rnatype.tsv:md5,0167cfd3ae1d42877a958153f3746560",
-                "Clone1_N1_trimmed.fastp.fasta:md5,7030d533165b09fce646bd5cf1e33f19",
-                "Clone1_N1_trimmed.fastp.fasta:md5,cbf07e237cf717ac3965c73bb6772213",
+                "mirtrace-stats-length.tsv:md5,28fb8eb8c3f7719fab006e06dab15ad9",
+                "mirtrace-stats-mirna-complexity.tsv:md5,854e5d79c69685dd72922cc7d2135564",
+                "mirtrace-stats-phred.tsv:md5,1178adcc20fc9cb6ee9fa76acb52a3b9",
+                "mirtrace-stats-qcstatus.tsv:md5,319be3a39d281282fb139baed4c7cbbb",
+                "mirtrace-stats-rnatype.tsv:md5,d0323854e2950c8ff7454227ff22dfd1",
+                "Clone1_N1_trimmed.fasta:md5,379ba1e24bd2c2c3222dd4a81d399231",
+                "Clone1_N1_trimmed.fasta:md5,75bd56bd3799decbee65d19f6cf7c547",
                 "mirtrace-stats-contamination_basic.tsv:md5,651b466f7a6c8f4abff9f9ec44be06fd",
                 "mirtrace-stats-contamination_detailed.tsv:md5,329c0800ed9e59553e74e121b927047a",
-                "mirtrace-stats-length.tsv:md5,7851e4348e110b2bfd5eaead9902ec64",
-                "mirtrace-stats-mirna-complexity.tsv:md5,d8ce006e5542e8d864851166f00113bd",
-                "mirtrace-stats-phred.tsv:md5,826cd9f71188a83e8cddac11c1038c0c",
-                "mirtrace-stats-qcstatus.tsv:md5,b9e2bcb0d3acc418c87236ec9115a740",
-                "mirtrace-stats-rnatype.tsv:md5,9737c99c8002777ba7fc6d4deeaff23b",
-                "Clone1_N3_trimmed.fastp.fasta:md5,39f248e0e32a20af54a4ded07f5cedbd",
-                "Clone1_N3_trimmed.fastp.fasta:md5,e048dd41d5bc6bec4227a21db4adc60c"
+                "mirtrace-stats-length.tsv:md5,ac1d2301e09318eff98336459de0b2ca",
+                "mirtrace-stats-mirna-complexity.tsv:md5,27e7eb5cdb0c5fe3b80217383f1f0570",
+                "mirtrace-stats-phred.tsv:md5,e2921a1ad4d04125b513fb1e640dbc10",
+                "mirtrace-stats-qcstatus.tsv:md5,212b57cf93930422c2a0119dc5959b1d",
+                "mirtrace-stats-rnatype.tsv:md5,eb2d397090cd2c511590ee53470033a5",
+                "Clone1_N3_trimmed.fasta:md5,721e6a0ba0e587d6a60e7ddfdc4af765",
+                "Clone1_N3_trimmed.fasta:md5,99f90313c8dc9cfb507abecf0c661c96"
             ],
             [
-                "Clone1_N1_mature_hairpin.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:624864, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_mature_hairpin.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:624864, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_trimmed_mature_hairpin.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:286116, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_trimmed_mature_hairpin.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:286116, duplicateReadCount:0, sorted:false]",
-                "Clone1_N3_trimmed_mature_hairpin.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:2, readCount:121081, duplicateReadCount:0, sorted:false]",
-                "Clone1_N3_trimmed_mature_hairpin.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:2, readCount:121081, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_mature.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:623944, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_mature.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:623944, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_trimmed_mature.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:285702, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_trimmed_mature.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:285702, duplicateReadCount:0, sorted:false]",
-                "Clone1_N3_trimmed_mature.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:0, readCount:120956, duplicateReadCount:0, sorted:false]",
-                "Clone1_N3_trimmed_mature.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:0, readCount:120956, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:248011, duplicateReadCount:0, sorted:false]",
-                "Clone1_N1_trimmed.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:156442, duplicateReadCount:0, sorted:false]",
-                "Clone1_N3_trimmed.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:31, maxQuality:255, minQuality:0, meanQuality:3, readCount:70000, duplicateReadCount:0, sorted:false]"
+                "Clone1_N1_mature_hairpin.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:624928, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_mature_hairpin.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:624928, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_trimmed_mature_hairpin.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:286149, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_trimmed_mature_hairpin.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:286149, duplicateReadCount:0, sorted:false]",
+                "Clone1_N3_trimmed_mature_hairpin.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:2, readCount:121102, duplicateReadCount:0, sorted:false]",
+                "Clone1_N3_trimmed_mature_hairpin.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:2, readCount:121102, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_mature.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:624008, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_mature.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:624008, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_trimmed_mature.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:285735, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_trimmed_mature.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:0, readCount:285735, duplicateReadCount:0, sorted:false]",
+                "Clone1_N3_trimmed_mature.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:0, readCount:120977, duplicateReadCount:0, sorted:false]",
+                "Clone1_N3_trimmed_mature.sorted.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:32, maxQuality:255, minQuality:0, meanQuality:0, readCount:120977, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:248029, duplicateReadCount:0, sorted:false]",
+                "Clone1_N1_trimmed.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:30, maxQuality:255, minQuality:0, meanQuality:4, readCount:156456, duplicateReadCount:0, sorted:false]",
+                "Clone1_N3_trimmed.bam:stats,[maxReadLength:36, minReadLength:17, meanReadLength:31, maxQuality:255, minQuality:0, meanQuality:3, readCount:70007, duplicateReadCount:0, sorted:false]"
             ],
             "No VCF files"
         ],
+        "timestamp": "2026-11-13T17:17:38.033495",
         "meta": {
-            "nf-test": "0.9.3",
-            "nextflow": "25.04.6"
-        },
-        "timestamp": "2025-12-23T18:12:41.911518922"
+            "nf-test": "0.9.5",
+            "nextflow": "26.10.5"
+        }
     }
 }

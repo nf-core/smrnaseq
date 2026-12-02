@@ -7,5 +7,7 @@ testing/
 testing*
 *.pyc
 null/
-execution_trace*
+.lineage/
+.nf-test/
+.nf-test.log
 .nf-test*

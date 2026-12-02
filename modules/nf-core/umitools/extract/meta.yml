@@ -7,11 +7,17 @@ keywords:
   - extract
   - umitools
 tools:
-  - umi_tools:
+  - umitools:
       description: >
         UMI-tools contains tools for dealing with Unique Molecular Identifiers (UMIs)/Random
         Molecular Tags (RMTs) and single cell RNA-Seq cell barcodes
       documentation: https://umi-tools.readthedocs.io/en/latest/
+      doi: "10.1101/gr.209601.116"
+      publication:
+        author: "Smith, T., Heger, A. & Sudbery, I."
+        year: 2017
+        title: "UMI-tools: modeling sequencing errors in Unique Molecular Identifiers to improve quantification accuracy"
+        source: "Genome Research"
       license: "MIT"
       identifier: ""
 input:
@@ -49,13 +55,29 @@ output:
           description: Logfile for umi_tools
           pattern: "*.{log}"
           ontologies: []
+  versions_umitools:
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - umitools:
+          type: string
+          description: The name of the tool
+      - "umi_tools --version | sed -n '/version:/s/.*: //p'":
+          type: eval
+          description: The expression to obtain the version of umitools
+
+topics:
   versions:
-    - versions.yml:
-        type: file
-        description: File containing software versions
-        pattern: "versions.yml"
-        ontologies:
-          - edam: http://edamontology.org/format_3750 # YAML
+    - - ${task.process}:
+          type: string
+          description: The name of the process
+      - umitools:
+          type: string
+          description: The name of the tool
+      - "umi_tools --version | sed -n '/version:/s/.*: //p'":
+          type: eval
+          description: The expression to obtain the version of umitools
+
 authors:
   - "@drpatelh"
   - "@grst"
