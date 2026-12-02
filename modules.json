@@ -50,6 +50,11 @@
                         "git_sha": "3ed7dbab112fa8802f0affff345b8fa2ac935e5c",
                         "installed_by": ["modules"]
                     },
+                    "chelae/trim": {
+                        "branch": "master",
+                        "git_sha": "9027e1f25f200c632e212f41415b02c156226cd7",
+                        "installed_by": ["modules"]
+                    },
                     "fastp": {
                         "branch": "master",
                         "git_sha": "697192edd1bd7a330a5edbc4eb2f0f69ecfbb6ce",
@@ -59,6 +64,26 @@
                         "branch": "master",
                         "git_sha": "f3a7fb3aca1320fcd5e607c36c8c3a4133f2680b",
                         "installed_by": ["fastq_fastqc_umitools_fastp"]
+                    },
+                    "fgumi/copyumi": {
+                        "branch": "master",
+                        "git_sha": "c104aa46b61d752c839d73194c3be7bd9c31804a",
+                        "installed_by": ["modules"]
+                    },
+                    "fgumi/dedup": {
+                        "branch": "master",
+                        "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
+                        "installed_by": ["modules"]
+                    },
+                    "fgumi/fastq": {
+                        "branch": "master",
+                        "git_sha": "afdd1fb41a3f90edf93b841b60da300905eaa6fd",
+                        "installed_by": ["modules"]
+                    },
+                    "fgumi/sort": {
+                        "branch": "master",
+                        "git_sha": "2cd27071b64049675070e55d777af0aaaae9ea78",
+                        "installed_by": ["modules"]
                     },
                     "gawk": {
                         "branch": "master",
@@ -97,9 +122,8 @@
                     },
                     "mirtrace/qc": {
                         "branch": "master",
-                        "git_sha": "eb52f21fa57fb025c3ce449bedf7d84e34bd07dc",
-                        "installed_by": ["modules"],
-                        "patch": "modules/nf-core/mirtrace/qc/mirtrace-qc.diff"
+                        "git_sha": "42f726bd880e4ffb0a1ffaffdc4e75b909e6f91a",
+                        "installed_by": ["modules"]
                     },
                     "multiqc": {
                         "branch": "master",

@@ -14,9 +14,9 @@ graph LR
     subgraph preprocessing [Read preparation]
         reads[ ]
         raw_qc[FastQC]
-        umi_extract[UMI-tools]
+        umi_extract[UMI-tools or chelae]
         trim[fastp]
-        umi_dedup[UMICollapse]
+        umi_dedup[UMICollapse or fgumi]
         contamination[Bowtie2]
         trimmed_qc[FastQC]
 

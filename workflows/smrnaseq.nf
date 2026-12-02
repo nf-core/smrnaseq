@@ -18,9 +18,14 @@ include { CONTAMINANT_FILTER               } from '../subworkflows/local/contami
 include { GENOME_QUANT                     } from '../subworkflows/local/genome_quant/main'
 include { MIRNA_QUANT                      } from '../subworkflows/local/mirna_quant/main'
 include { MIRDEEP2_CONSENSUS               } from '../subworkflows/local/mirdeep2_consensus/main'
+include { UMI_DEDUP_REFERENCE              } from '../subworkflows/local/umi_dedup_reference/main'
+include { UMI_DEDUP_FGUMI                  } from '../subworkflows/local/umi_dedup_fgumi/main'
 // local modules
 include { UMI_TO_SEQUENCE                  } from '../modules/local/umi_to_sequence/main'
 include { UMI_FROM_SEQUENCE                } from '../modules/local/umi_from_sequence/main'
+// nf-core modules
+include { CHELAE_TRIM                      } from '../modules/nf-core/chelae/trim/main'
+include { FASTQC as FASTQC_RAW_READS       } from '../modules/nf-core/fastqc/main'
 include { mirtraceConfigLine               } from '../subworkflows/local/utils_nfcore_smrnaseq_pipeline'
 include { mirtraceAdapterWarning           } from '../subworkflows/local/utils_nfcore_smrnaseq_pipeline'
 include { umiSaturationWarning             } from '../subworkflows/local/utils_nfcore_smrnaseq_pipeline'
@@ -72,6 +77,9 @@ workflow NFCORE_SMRNASEQ {
     def ch_umi_extract_reads  = channel.empty()
     def ch_umi_dedup          = channel.empty()
     def ch_umi_saturation     = channel.empty()
+    def ch_umi_dedup_fgumi    = channel.empty()
+    def ch_umi_dedup_reference = channel.empty()
+    def ch_umi_dedup_versions = channel.empty()
     def ch_mirtrace           = channel.empty()
     def ch_contaminant_filter = channel.empty()
     def ch_contaminant_index  = channel.empty()
@@ -108,6 +116,24 @@ workflow NFCORE_SMRNASEQ {
         error("At least one of skip_fastp or skip_fastqc must be false")
     }
 
+    // Experimental fgumi deduplication (--umi_dedup_method fgumi): chelae extracts the UMI by default
+    // (--umi_extract_tool chelae), instead of umi_tools extract. It trims the 3' adapter, moves the UMI
+    // into the read name and removes the kit sequences, all on the raw reads. The default UMICollapse
+    // method always uses umi_tools extract.
+    // FastQC on the raw reads runs here, because the subworkflow below then starts from the chelae reads.
+    def use_chelae = params.with_umi && params.umi_dedup_method == 'fgumi' && params.umi_extract_tool == 'chelae'
+    def ch_fastqc_raw_reads     = channel.empty()
+    def ch_fastqc_raw_reads_zip = channel.empty()
+    if (use_chelae) {
+        if (!params.skip_fastqc) {
+            FASTQC_RAW_READS(ch_cat_fastq)
+            ch_fastqc_raw_reads     = FASTQC_RAW_READS.out.html.mix(FASTQC_RAW_READS.out.zip)
+            ch_fastqc_raw_reads_zip = FASTQC_RAW_READS.out.zip
+        }
+        CHELAE_TRIM(ch_cat_fastq, [])
+        ch_cat_fastq = CHELAE_TRIM.out.reads
+    }
+
     if (params.with_umi) {
         ch_cat_fastq = ch_cat_fastq.map { meta, reads -> [meta, reads, []] }
     } else {
@@ -121,7 +147,7 @@ workflow NFCORE_SMRNASEQ {
         ch_cat_fastq,
         params.skip_fastqc,
         params.with_umi,
-        false, // skip_umi_extract: the UMI is always extracted first
+        use_chelae, // skip_umi_extract: the UMI is always extracted first, here unless chelae has done it
         0,     // umi_discard_read: only read 1 is used
         params.skip_fastp,
         params.save_trimmed_fail,
@@ -135,6 +161,12 @@ workflow NFCORE_SMRNASEQ {
     ch_fastp_logs        = FASTQ_FASTQC_UMITOOLS_FASTP.out.trim_log
     ch_umi_extract_logs  = FASTQ_FASTQC_UMITOOLS_FASTP.out.umi_log
     ch_umi_extract_reads = FASTQ_FASTQC_UMITOOLS_FASTP.out.umi_reads
+    if (use_chelae) {
+        ch_umi_extract_logs  = CHELAE_TRIM.out.json.mix(CHELAE_TRIM.out.metrics)
+        ch_umi_extract_reads = CHELAE_TRIM.out.reads
+    }
+    // With chelae, the subworkflow's first FastQC ran on the reads after chelae
+    def ch_fastqc_raw_zip = use_chelae ? ch_fastqc_raw_reads_zip : FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip
     // Trim 3' end nucleotides after adapter is removed, otherwise they are not really trimmed
     if ((params.three_prime_clip_r1 ?: 0) > 0){
         FASTP3(
@@ -149,11 +181,39 @@ workflow NFCORE_SMRNASEQ {
     }
 
     //
-    // UMI deduplication on UMI + insert: UMICollapse (FastQ mode) compares whole read sequences
-    // and cannot read the UMI from the read name, so the UMI is moved to the start of the sequence
-    // for deduplication and removed again afterwards
+    // UMI deduplication
     //
-    if (params.with_umi) {
+    if (params.with_umi && params.umi_dedup_method == 'fgumi') {
+        //
+        // Experimental: alignment-based deduplication with fgumi. The reads (UMI in the read name) are
+        // aligned to the mature miRNA windows reference, and reads with the same position, strand and
+        // UMI are duplicates. Reads that do not align to this reference are passed through.
+        //
+        UMI_DEDUP_REFERENCE(
+            ch_reference_mature,
+            ch_reference_hairpin,
+            ch_mirtrace_species
+        )
+        UMI_DEDUP_FGUMI(
+            ch_reads_for_mirna,
+            UMI_DEDUP_REFERENCE.out.index
+        )
+
+        ch_reads_for_mirna     = UMI_DEDUP_FGUMI.out.reads
+        ch_umi_dedup           = UMI_DEDUP_FGUMI.out.reads
+        ch_umi_dedup_fgumi     = UMI_DEDUP_FGUMI.out.metrics.mix(
+            UMI_DEDUP_FGUMI.out.histogram,
+            UMI_DEDUP_FGUMI.out.align_log
+        )
+        ch_umi_dedup_reference = UMI_DEDUP_REFERENCE.out.fasta.mix(UMI_DEDUP_REFERENCE.out.windows)
+        ch_umi_dedup_versions  = UMI_DEDUP_REFERENCE.out.versions_tuples
+        // No UMI saturation statistics here: they describe one-mismatch clustering on UMI + insert (UMICollapse)
+    } else if (params.with_umi) {
+        //
+        // Default: UMICollapse (FastQ mode) on UMI + insert. It compares whole read sequences
+        // and cannot read the UMI from the read name, so the UMI is moved to the start of the sequence
+        // for deduplication and removed again afterwards
+        //
         UMI_TO_SEQUENCE(ch_reads_for_mirna)
         UMICOLLAPSE_FASTQ(
             UMI_TO_SEQUENCE.out.reads.map { meta, reads -> [meta, reads, []] },
@@ -183,7 +243,7 @@ workflow NFCORE_SMRNASEQ {
         .combine(ch_phred_offset)
         .collectFile { meta, _reads, adapter, phred ->
         def config_filename = "${meta.id}.data"
-        // MIRTRACE_QC stages the reads as <id>.fastq.gz, so its output FASTA files are named <id>.fasta
+        // MIRTRACE_QC links the reads as <id>.fastq.gz, so its output FASTA files are named <id>.fasta
         [ config_filename, mirtraceConfigLine("${meta.id}.fastq.gz", meta.id, adapter, phred) ]
         }
         .map { config_file ->
@@ -314,7 +374,7 @@ workflow NFCORE_SMRNASEQ {
     // reference database entries (MIRNA_REFERENCE). collectVersions() merges them by process and
     // adds the workflow and Nextflow versions.
     def ch_versions_list = channel.topic("versions")
-        .mix(MIRNA_QUANT.out.versions_tuples, MIRNA_REFERENCE_VERSIONS.out.versions, ch_versions)
+        .mix(MIRNA_QUANT.out.versions_tuples, ch_umi_dedup_versions, MIRNA_REFERENCE_VERSIONS.out.versions, ch_versions)
         .toList()
 
     def ch_collated_versions = ch_versions_list
@@ -368,10 +428,10 @@ workflow NFCORE_SMRNASEQ {
             )
         )
 
-        ch_multiqc_files = ch_multiqc_files.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip.collect { item -> item[1] }.ifEmpty([]))
+        ch_multiqc_files = ch_multiqc_files.mix(ch_fastqc_raw_zip.collect { item -> item[1] }.ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_trim_zip.collect { item -> item[1] }.ifEmpty([]))
         ch_multiqc_files = ch_multiqc_files.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.trim_json.collect { item -> item[1] }.ifEmpty([]))
-        if(params.with_umi) {
+        if (params.with_umi && params.umi_dedup_method != 'fgumi') {
             ch_multiqc_files = ch_multiqc_files.mix(UMICOLLAPSE_FASTQ.out.log.collect { item -> item[1] }.ifEmpty([]))
         }
         ch_multiqc_files = ch_multiqc_files.mix(contamination_stats.collect().ifEmpty([]))
@@ -420,7 +480,7 @@ workflow NFCORE_SMRNASEQ {
 
     // Files to publish (see the `output` block in main.nf)
     cat_fastq             = CAT_FASTQ.out.reads
-    fastqc_raw            = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_html.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip)
+    fastqc_raw            = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_html.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_raw_zip, ch_fastqc_raw_reads)
     fastqc_trim           = FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_trim_html.mix(FASTQ_FASTQC_UMITOOLS_FASTP.out.fastqc_trim_zip)
     fastp_reports         = ch_fastp_reports
     fastp_logs            = ch_fastp_logs
@@ -430,6 +490,8 @@ workflow NFCORE_SMRNASEQ {
     umi_extract_reads     = ch_umi_extract_reads
     umi_dedup             = ch_umi_dedup
     umi_saturation        = ch_umi_saturation
+    umi_dedup_fgumi       = ch_umi_dedup_fgumi
+    umi_dedup_reference   = ch_umi_dedup_reference
     mirtrace              = ch_mirtrace
     contaminant_filter    = ch_contaminant_filter
     contaminant_index     = ch_contaminant_index

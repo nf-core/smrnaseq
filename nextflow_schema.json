@@ -57,7 +57,7 @@
                     "type": "boolean",
                     "fa_icon": "fas fa-barcode",
                     "description": "Enable UMI-based read deduplication.",
-                    "help_text": "The UMI is extracted from the raw reads with UMI-tools (see `--umitools_bc_pattern`), fastp filters and clips the inserts, and UMICollapse removes reads with the same UMI and insert sequence. `-profile qiaseq` sets the UMI pattern for QIAseq miRNA libraries."
+                    "help_text": "The UMI is extracted from the raw reads with UMI-tools (see `--umitools_bc_pattern`), fastp filters and clips the inserts, and UMICollapse removes reads with the same UMI and insert sequence. `-profile qiaseq` sets the UMI pattern for QIAseq miRNA libraries. `--umi_dedup_method` selects an experimental alternative deduplication method."
                 },
                 "umitools_extract_method": {
                     "type": "string",
@@ -72,8 +72,39 @@
                     "default": "dir",
                     "description": "UMICollapse deduplication algorithm: dir (directional), adj (adjacency) or cc (connected components).",
                     "fa_icon": "fas fa-layer-group",
-                    "help_text": "Passed to UMICollapse as `--algo`. All three merge UMIs that differ by one substitution; for exact UMI matching, see the UMI section of the usage documentation.",
+                    "help_text": "Passed to UMICollapse as `--algo`. All three merge UMIs that differ by one substitution; for exact UMI matching, see the UMI section of the usage documentation. Not used with `--umi_dedup_method fgumi`.",
                     "enum": ["dir", "adj", "cc"]
+                },
+                "umi_dedup_method": {
+                    "type": "string",
+                    "default": "umicollapse",
+                    "description": "UMI deduplication method: 'umicollapse' (default, on UMI + insert sequence) or 'fgumi' (experimental, after alignment).",
+                    "fa_icon": "fas fa-layer-group",
+                    "help_text": "`umicollapse` (default): UMICollapse removes reads with the same UMI and insert sequence, without alignment (see `--umitools_method`).\n\n`fgumi` is **experimental** and may change in future releases: the reads are aligned with Bowtie 1 to a reference of mature miRNA sequences with a few flanking nucleotides from the hairpin, and [fgumi](https://github.com/fulcrumgenomics/fgumi) removes reads with the same alignment position, strand and identical UMI. Reads that do not align to this reference are kept without deduplication. `--umitools_method` is not used with `fgumi`. See the [usage documentation](https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi).",
+                    "enum": ["umicollapse", "fgumi"]
+                },
+                "umi_dedup_strategy": {
+                    "type": "string",
+                    "default": "identity",
+                    "description": "How fgumi compares UMIs at the same alignment position. Only used with --umi_dedup_method fgumi (experimental).",
+                    "fa_icon": "fas fa-layer-group",
+                    "help_text": "`identity` (default): only reads with identical UMIs are duplicates. Sequencing errors in the UMI are not corrected, which overcounts slightly, by a similar proportion for all miRNAs.\n\n`adjacency`: the directed adjacency method of UMI-tools. A UMI with fewer reads that differs by one base from a UMI with more reads is merged into it. This corrects sequencing errors in the UMI, but also merges distinct molecules of highly expressed miRNAs, where many of the possible UMIs are in use.\n\n`edit`: all UMIs within one mismatch of each other are merged, regardless of their read counts.\n\nFor the default method (`--umi_dedup_method umicollapse`), use `--umitools_method` instead.",
+                    "enum": ["identity", "adjacency", "edit"]
+                },
+                "umi_extract_tool": {
+                    "type": "string",
+                    "default": "chelae",
+                    "description": "Tool that extracts the UMI from the reads with --umi_dedup_method fgumi: 'chelae' (default, fast) or 'umitools'.",
+                    "fa_icon": "fas fa-barcode",
+                    "help_text": "Only used with `--umi_dedup_method fgumi` (experimental). The default method (`--umi_dedup_method umicollapse`) always uses `umi_tools extract`.\n\n`chelae` (default): [chelae](https://github.com/fulcrumgenomics/chelae) trims the Illumina 3' adapter and then reads the UMI at a fixed position from the end of the read (`--chelae_read_structure`, set by `-profile qiaseq`). It is much faster than `umi_tools extract`, but it does not search for the kit adapter: reads with a UMI of unexpected length or with a missed adapter get a wrong insert boundary, and reads without the kit adapter are kept.\n\n`umitools`: `umi_tools extract` with `--umitools_bc_pattern`, as in the default UMI workflow. With a regular expression it searches for the kit adapter in every read, which is accurate but slow.\n\nSee the [usage documentation](https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi).",
+                    "enum": ["umitools", "chelae"]
+                },
+                "chelae_read_structure": {
+                    "type": "string",
+                    "description": "Read structure for chelae, applied after adapter trimming, e.g. '+T19S12M' (insert, 19 nt skipped, 12 nt UMI). Set by -profile qiaseq.",
+                    "fa_icon": "fas fa-barcode",
+                    "help_text": "Only used with `--umi_dedup_method fgumi` and `--umi_extract_tool chelae` (its default). The read structure uses the [fgbio notation](https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures): `T` template (the insert), `S` skipped bases, `M` UMI bases, with `+` for the one segment of variable length.",
+                    "pattern": "^[0-9+TSMBC]+$"
                 },
                 "skip_umi_extract_before_dedup": {
                     "type": "boolean",
@@ -536,6 +567,7 @@
                 "multiqc_methods_description": {
                     "type": "string",
                     "description": "Custom MultiQC yaml file containing HTML including a methods description.",
+                    "help_text": "The file must be a local path. A remote file (`s3://`, `https://`, ...) is not supported yet and stops the pipeline at start-up.",
                     "fa_icon": "fas fa-cog"
                 },
                 "validate_params": {
