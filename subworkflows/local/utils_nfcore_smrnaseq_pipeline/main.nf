@@ -314,7 +314,7 @@ def multiqcMethodsDescriptionError(multiqc_methods_description, skip_multiqc) {
 // Warning for `--umi_dedup_method fgumi`: the method is experimental, and it has no effect without
 // `--with_umi`. Returns a warning message, or null for the default method.
 //
-def umiDedupMethodWarning(with_umi, umi_dedup_method, umi_dedup_strategy = 'identity', umi_extract_tool = 'umitools') {
+def umiDedupMethodWarning(with_umi, umi_dedup_method, umi_dedup_strategy = 'identity', umi_extract_tool = 'chelae') {
     if (umi_dedup_method != 'fgumi') {
         if (with_umi && umi_dedup_strategy != 'identity') {
             return "'--umi_dedup_strategy ${umi_dedup_strategy}' has no effect without '--umi_dedup_method fgumi': UMICollapse uses '--umitools_method'."
@@ -325,7 +325,7 @@ def umiDedupMethodWarning(with_umi, umi_dedup_method, umi_dedup_strategy = 'iden
         return "'--umi_dedup_method fgumi' has no effect without '--with_umi': reads are not deduplicated."
     }
     def strategy = umi_dedup_strategy == 'identity' ? 'exact UMI matching' : "UMIs with one mismatch are merged, '--umi_dedup_strategy ${umi_dedup_strategy}'"
-    def extraction = umi_extract_tool == 'chelae' ? " The UMI is extracted with chelae ('--umi_extract_tool chelae'), which is also experimental and reads the UMI at a fixed position instead of searching for the kit adapter." : ''
+    def extraction = umi_extract_tool == 'chelae' ? " The UMI is extracted with chelae (the default of '--umi_extract_tool' for this method), which is also experimental and reads the UMI at a fixed position instead of searching for the kit adapter; '--umi_extract_tool umitools' uses umi_tools extract instead." : " The UMI is extracted with umi_tools extract ('--umi_extract_tool umitools')."
     return "'--umi_dedup_method fgumi' is experimental: UMI deduplication after alignment to a mature miRNA windows reference with fgumi (${strategy}). Reads that do not align to this reference are not deduplicated, '--umitools_method' is not used and no UMI saturation statistics are written.${extraction} Its behaviour and outputs may change in future releases. See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
 }
 
@@ -333,16 +333,14 @@ def umiDedupMethodWarning(with_umi, umi_dedup_method, umi_dedup_strategy = 'iden
 // Check UMI parameter combinations that cannot work. Returns an error message, or null if the
 // combination is valid (or `--with_umi` is not set).
 //
-def umiParameterError(with_umi, bc_pattern, umi_extract_tool = 'umitools', chelae_read_structure = null, umi_dedup_method = 'umicollapse') {
+def umiParameterError(with_umi, bc_pattern, umi_extract_tool = 'chelae', chelae_read_structure = null, umi_dedup_method = 'umicollapse') {
     if (!with_umi) {
         return null
     }
-    if (umi_extract_tool == 'chelae') {
-        if (umi_dedup_method != 'fgumi') {
-            return "'--umi_extract_tool chelae' requires '--umi_dedup_method fgumi': UMICollapse needs the read names written by umi_tools extract. See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
-        }
+    // '--umi_extract_tool' only applies to the fgumi method; UMICollapse always uses umi_tools extract
+    if (umi_dedup_method == 'fgumi' && umi_extract_tool == 'chelae') {
         if (!chelae_read_structure) {
-            return "'--umi_extract_tool chelae' requires '--chelae_read_structure' to describe where the UMI is in the read after adapter trimming (-profile qiaseq sets it for QIAseq miRNA libraries). See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
+            return "'--umi_dedup_method fgumi' extracts the UMI with chelae by default, which requires '--chelae_read_structure' to describe where the UMI is in the read after adapter trimming (-profile qiaseq sets it for QIAseq miRNA libraries). Use '--umi_extract_tool umitools' to extract the UMI with umi_tools extract and '--umitools_bc_pattern' instead. See https://nf-co.re/smrnaseq/usage#experimental-alignment-based-deduplication-with-fgumi"
         }
         return null
     }

@@ -429,7 +429,31 @@ nextflow_function {
         }
     }
 
-    test("Test Function umiParameterError - chelae needs fgumi") {
+    test("Test Function umiParameterError - the extraction tool is ignored without fgumi") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'NNNN'
+                input[2] = 'chelae'
+                input[3] = null
+                input[4] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - UMICollapse needs a barcode pattern, also with chelae set") {
 
         function "umiParameterError"
 
@@ -448,7 +472,7 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.success },
-                { assert function.result.contains("'--umi_extract_tool chelae' requires '--umi_dedup_method fgumi'") }
+                { assert function.result.contains("requires '--umitools_bc_pattern'") }
             )
         }
     }
@@ -472,7 +496,8 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.success },
-                { assert function.result.contains("requires '--chelae_read_structure'") }
+                { assert function.result.contains("requires '--chelae_read_structure'") },
+                { assert function.result.contains("'--umi_extract_tool umitools'") }
             )
         }
     }
@@ -548,6 +573,7 @@ nextflow_function {
                 { assert function.result.contains("'--umi_dedup_method fgumi' is experimental") },
                 { assert function.result.contains("'--umi_dedup_strategy adjacency'") },
                 { assert !function.result.contains("exact UMI matching") },
+                { assert function.result.contains("'--umi_extract_tool umitools'") },
                 { assert !function.result.contains("chelae") }
             )
         }
@@ -572,7 +598,7 @@ nextflow_function {
             assertAll(
                 { assert function.success },
                 { assert function.result.contains("exact UMI matching") },
-                { assert function.result.contains("'--umi_extract_tool chelae'") }
+                { assert function.result.contains("The UMI is extracted with chelae") }
             )
         }
     }

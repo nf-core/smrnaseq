@@ -381,7 +381,7 @@ For other kits, set `--umitools_extract_method` and `--umitools_bc_pattern` so t
 - `--umitools_method`: despite its name, this sets the UMICollapse deduplication algorithm (`--algo`): `dir` (directional, default), `adj` (adjacency) or `cc` (connected components). All three merge UMIs that differ by one substitution. See [UMI deduplication algorithm](#umi-deduplication-algorithm). It is not used with `--umi_dedup_method fgumi`.
 - `--umi_dedup_method`: `umicollapse` (default) or `fgumi` (experimental). See [Experimental: alignment-based deduplication with fgumi](#experimental-alignment-based-deduplication-with-fgumi).
 - `--umi_dedup_strategy`: how fgumi compares UMIs, `identity` (default), `adjacency` or `edit`. Only used with `--umi_dedup_method fgumi`.
-- `--umi_extract_tool`: `umitools` (default) or `chelae` (experimental, only with `--umi_dedup_method fgumi`), with `--chelae_read_structure` for the position of the UMI (set by `-profile qiaseq`).
+- `--umi_extract_tool`: `chelae` (default) or `umitools`. Only used with `--umi_dedup_method fgumi`; the default UMICollapse method always uses `umi_tools extract`. chelae needs `--chelae_read_structure` for the position of the UMI (set by `-profile qiaseq`).
 - `--save_umi_intermeds`: save the reads after `umi_tools extract` and after deduplication (see the [output documentation](https://nf-co.re/smrnaseq/output#umi-tools-extract)).
 - `--skip_umi_extract_before_dedup` and `--umi_discard_read`: deprecated and ignored. The UMI is always extracted before deduplication, and only read 1 is used. The pipeline prints a warning if they are set.
 
@@ -438,7 +438,7 @@ To deduplicate the pipeline's own alignments by position instead, you can extrac
 > [!WARNING]
 > `--umi_dedup_method fgumi` is experimental. It is opt-in, the pipeline prints a warning at start-up when it is used, and its behaviour, defaults and output files may change in a future release. The default UMI workflow (`--umi_dedup_method umicollapse`) is not affected.
 
-With `--with_umi --umi_dedup_method fgumi`, steps 1 and 2 of the UMI workflow stay the same, and step 3 (UMICollapse) is replaced by a deduplication by alignment position with [fgumi](https://github.com/fulcrumgenomics/fgumi):
+With `--with_umi --umi_dedup_method fgumi`, the UMI is extracted with [chelae](https://github.com/fulcrumgenomics/chelae) instead of `umi_tools extract` in step 1 of the UMI workflow (see [UMI extraction with chelae](#umi-extraction-with-chelae)), step 2 (fastp) stays the same, and step 3 (UMICollapse) is replaced by a deduplication by alignment position with [fgumi](https://github.com/fulcrumgenomics/fgumi):
 
 1. The extracted and filtered inserts are aligned with Bowtie 1 (`-k 1 --best`, plus `--norc` with `--mirna_forward_only`) to a dedicated deduplication reference (see below). Each read gets at most one alignment.
 2. `fgumi copy-umi` copies the UMI from the read name into the `RX` tag, and `fgumi sort` sorts the alignments in template-coordinate order.
@@ -470,8 +470,8 @@ The number of flanking nucleotides can be changed with `ext.args = '-v flank=<n>
 - **UMIs are matched exactly by default** (`--umi_dedup_strategy identity`). A read with a PCR or sequencing error in its UMI is counted as a separate molecule: a near-uniform overcount of about 5–9% in the benchmark. In return, distinct molecules with similar UMIs are not merged at highly expressed miRNAs (see [Choosing a UMI strategy](#choosing-a-umi-strategy)). [UMI strategy for fgumi](#umi-strategy-for-fgumi) describes the alternatives. `--umitools_method` only sets the UMICollapse algorithm and has no effect here, and no UMI saturation statistics or saturation warnings are produced.
 - **Reads whose UMI contains an `N` are removed** by `fgumi dedup` (`filtered_ns_in_umi` in the metrics file).
 - **Accuracy.** In the benchmark, the per-miRNA count error was 0.6–1.1% for the default UMICollapse workflow and 1.3–2.5% for fgumi with a windows reference. The benchmark used a prototype of the reference; the figures were not measured again with the implementation in the pipeline.
-- **Cost.** The method adds one Bowtie 1 alignment of all reads to a small reference and four fgumi steps for each sample. `fgumi dedup` itself is fast and its memory use is bounded (5–23 s CPU for 4.5M reads in the benchmark, compared with about 440 s for UMICollapse `dir`), so the method can help for deep samples where UMICollapse needs a lot of memory ([#530](https://github.com/nf-core/smrnaseq/issues/530)). Most of the remaining time is `umi_tools extract`.
-- **`umi_tools extract` is still used by default** to extract the UMI. `fgumi extract` describes reads with positional read structures and cannot search for a kit sequence, which the QIAseq read structure needs (the UMI follows a variable-length insert and the kit adapter). [Faster UMI extraction with chelae](#faster-umi-extraction-with-chelae) describes an opt-in alternative.
+- **Cost.** The method adds one Bowtie 1 alignment of all reads to a small reference and four fgumi steps for each sample. `fgumi dedup` itself is fast and its memory use is bounded (5–23 s CPU for 4.5M reads in the benchmark, compared with about 440 s for UMICollapse `dir`), so the method can help for deep samples where UMICollapse needs a lot of memory ([#530](https://github.com/nf-core/smrnaseq/issues/530)). UMI extraction with chelae is fast as well; with `--umi_extract_tool umitools`, most of the remaining time is `umi_tools extract`.
+- **chelae extracts the UMI by default**, and it needs a read structure (`--chelae_read_structure`, set by `-profile qiaseq`). `fgumi extract` is not used: it describes reads with positional read structures from the start of the read and cannot handle the QIAseq read structure, where the UMI follows a variable-length insert and the kit adapter. [UMI extraction with chelae](#umi-extraction-with-chelae) describes how chelae handles this, its limits, and how to use `umi_tools extract` instead.
 - MultiQC does not show the fgumi metrics yet. They are saved to `umi_dedup/fgumi/` (see the [output documentation](https://nf-co.re/smrnaseq/output#fgumi-deduplicate-experimental)).
 
 The fgumi and Bowtie options are set with `ext.args` in `conf/modules.config` (processes `BOWTIE_MAP_UMI_DEDUP`, `FGUMI_COPYUMI`, `FGUMI_SORT`, `FGUMI_DEDUP`) and can be changed in a custom config (see [Custom Tool Arguments](#custom-tool-arguments)). Keep `-k 1` for Bowtie: `fgumi dedup` needs one record per read.
@@ -494,15 +494,17 @@ The fgumi and Bowtie options are set with `ext.args` in `conf/modules.config` (p
 
 Use `identity` when your most abundant miRNAs matter and the samples are sequenced deeply, and `adjacency` when you prefer error correction and your miRNAs of interest are far from UMI saturation. Other `fgumi dedup` options, such as `--edits` for the number of mismatches, can be added with `ext.args` for the `FGUMI_DEDUP` process; keep `--remove-duplicates --include-unmapped` when you replace it.
 
-##### Faster UMI extraction with chelae
+##### UMI extraction with chelae
 
 > [!WARNING]
-> `--umi_extract_tool chelae` is experimental, like the fgumi method it belongs to.
+> UMI extraction with chelae is experimental, like the fgumi method it belongs to.
 
-With `--umi_extract_tool chelae`, [chelae](https://github.com/fulcrumgenomics/chelae) replaces `umi_tools extract` as step 1 of the UMI workflow. It requires `--umi_dedup_method fgumi` and a read structure (`--chelae_read_structure`, set by `-profile qiaseq`):
+With `--umi_dedup_method fgumi`, [chelae](https://github.com/fulcrumgenomics/chelae) replaces `umi_tools extract` as step 1 of the UMI workflow. This is the default of `--umi_extract_tool` and needs a read structure (`--chelae_read_structure`, set by `-profile qiaseq`). `--umi_extract_tool` has no effect with the default method (`--umi_dedup_method umicollapse`), which always uses `umi_tools extract`.
+
+To extract the UMI with `umi_tools extract` and `--umitools_bc_pattern` instead, as in the default UMI workflow:
 
 ```bash
---with_umi --umi_dedup_method fgumi --umi_extract_tool chelae
+--with_umi --umi_dedup_method fgumi --umi_extract_tool umitools
 ```
 
 chelae works by position instead of searching for the kit adapter:
@@ -514,9 +516,9 @@ chelae works by position instead of searching for the kit adapter:
 fastp then filters the inserts as in the default workflow.
 
 - **Speed.** In the benchmark, chelae was 40–100 times faster than `umi_tools extract` with the QIAseq regular expression, which is the slowest step that is left when fgumi replaces UMICollapse.
-- **Accuracy.** The counts after fgumi were within about 1.2% of those with `umi_tools extract`. Because chelae does not look for the kit adapter, about 3% of the reads of a real QIAseq sample got a wrong insert boundary (UMIs of 11 or 13 nt, or an Illumina adapter that was not found), and about 1.5% of the reads were kept although they have no kit adapter. `umi_tools extract` removes such reads. This is why chelae is opt-in.
+- **Accuracy.** The counts after fgumi were within about 1.2% of those with `umi_tools extract`. Because chelae does not look for the kit adapter, about 3% of the reads of a real QIAseq sample got a wrong insert boundary (UMIs of 11 or 13 nt, or an Illumina adapter that was not found), and about 1.5% of the reads were kept although they have no kit adapter. `umi_tools extract` removes such reads. Use `--umi_extract_tool umitools` if this matters more to you than the run time.
 - **Other kits.** For a UMI at a fixed position, give the read structure in [fgbio notation](https://github.com/fulcrumgenomics/fgbio/wiki/Read-Structures), for example `--chelae_read_structure 8M+T` for an 8 nt UMI at the start of the read. If your library does not end in the Illumina TruSeq adapter, set another adapter kit or sequence with `ext.args` for the `CHELAE_TRIM` process, and keep `--read-structures` in it.
-- **FastQC.** FastQC runs three times in this mode: on the raw reads, on the reads after chelae (`*.umi_extract_fastqc.*`, not shown in MultiQC) and on the reads after fastp.
+- **FastQC.** FastQC runs three times with chelae: on the raw reads, on the reads after chelae (`*.umi_extract_fastqc.*`, not shown in MultiQC) and on the reads after fastp.
 - The chelae reports and, with `--save_umi_intermeds`, the extracted reads are saved to `umi_dedup/fastq_extracted_umi/` (see the [output documentation](https://nf-co.re/smrnaseq/output#umi-tools-extract)).
 
 ### Choosing a UMI strategy
@@ -557,7 +559,7 @@ How to choose:
 
 **Alignment-based alternative (experimental).** `--umi_dedup_method fgumi` deduplicates by alignment position with [fgumi](https://github.com/fulcrumgenomics/fgumi) and exact UMI matching (see [Experimental: alignment-based deduplication with fgumi](#experimental-alignment-based-deduplication-with-fgumi)).
 
-**Planned.** [chelae](https://github.com/fulcrumgenomics/chelae) as an optional fast UMI extractor and the fgumi metrics in MultiQC (which needs a MultiQC release with the fgumi module) are planned for a later release ([#535](https://github.com/nf-core/smrnaseq/issues/535)). An alignment-based mode for UMICollapse (BAM mode) is proposed in [#619](https://github.com/nf-core/smrnaseq/issues/619).
+**Planned.** The fgumi metrics in MultiQC (which needs a MultiQC release with the fgumi module) are planned for a later release ([#535](https://github.com/nf-core/smrnaseq/issues/535)). An alignment-based mode for UMICollapse (BAM mode) is proposed in [#619](https://github.com/nf-core/smrnaseq/issues/619).
 
 ## Samplesheet input
 

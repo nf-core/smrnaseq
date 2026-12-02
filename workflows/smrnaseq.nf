@@ -116,10 +116,12 @@ workflow NFCORE_SMRNASEQ {
         error("At least one of skip_fastp or skip_fastqc must be false")
     }
 
-    // Experimental: chelae instead of umi_tools extract (--umi_extract_tool chelae). It trims the 3'
-    // adapter, moves the UMI into the read name and removes the kit sequences, all on the raw reads.
+    // Experimental fgumi deduplication (--umi_dedup_method fgumi): chelae extracts the UMI by default
+    // (--umi_extract_tool chelae), instead of umi_tools extract. It trims the 3' adapter, moves the UMI
+    // into the read name and removes the kit sequences, all on the raw reads. The default UMICollapse
+    // method always uses umi_tools extract.
     // FastQC on the raw reads runs here, because the subworkflow below then starts from the chelae reads.
-    def use_chelae = params.with_umi && params.umi_extract_tool == 'chelae'
+    def use_chelae = params.with_umi && params.umi_dedup_method == 'fgumi' && params.umi_extract_tool == 'chelae'
     def ch_fastqc_raw_reads     = channel.empty()
     def ch_fastqc_raw_reads_zip = channel.empty()
     if (use_chelae) {
