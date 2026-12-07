@@ -1,0 +1,1092 @@
+nextflow_function {
+
+    name "Test Functions"
+    script "../main.nf"
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "utils_nfcore_smrnaseq_pipeline"
+    tag "subworkflows/utils_nfcore_smrnaseq_pipeline"
+
+    test("Test Function mirtraceConfigLine - adapter sequence") {
+
+        function "mirtraceConfigLine"
+
+        when {
+            function {
+                """
+                input[0] = 'sample1.fastq.gz'
+                input[1] = 'sample1'
+                input[2] = 'TGGAATTCTCGGGTGCCAAGG'
+                input[3] = '33'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == "./sample1.fastq.gz,sample1,TGGAATTCTCGGGTGCCAAGG,33\n" }
+            )
+        }
+    }
+
+    test("Test Function mirtraceConfigLine - auto-detect") {
+
+        function "mirtraceConfigLine"
+
+        when {
+            function {
+                """
+                input[0] = 'sample1.fastq.gz'
+                input[1] = 'sample1'
+                input[2] = 'auto-detect'
+                input[3] = '33'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                // miRTrace cannot auto-detect adapters: an empty adapter field means no adapter trimming
+                { assert function.result == "./sample1.fastq.gz,sample1,,33\n" }
+            )
+        }
+    }
+
+    test("Test Function mirtraceAdapterWarning - adapter sequence") {
+
+        function "mirtraceAdapterWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'TGGAATTCTCGGGTGCCAAGG'
+                input[1] = 'hsa'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function mirtraceAdapterWarning - auto-detect") {
+
+        function "mirtraceAdapterWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'auto-detect'
+                input[1] = 'hsa'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("miRTrace cannot auto-detect adapters") }
+            )
+        }
+    }
+
+    test("Test Function mirtraceAdapterWarning - auto-detect without miRTrace species") {
+
+        function "mirtraceAdapterWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'auto-detect'
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                // miRTrace does not run without a species, so there is nothing to warn about
+                { assert function.result == null }
+            )
+        }
+    }
+
+    // umiParameterError inputs: with_umi, bc_pattern
+
+    test("Test Function umiParameterError - without UMI") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = false
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - QIAseq pattern") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = '.+(?P<discard_1>AACTGTAGGCACCATCAAT){s<=2}(?P<umi_1>.{12})(?P<discard_2>.*)'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - missing pattern") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("'--with_umi' requires '--umitools_bc_pattern'") }
+            )
+        }
+    }
+
+    // umiDeprecationWarnings inputs: skip_umi_extract_before_dedup, umi_discard_read
+
+    test("Test Function umiDeprecationWarnings - not set") {
+
+        function "umiDeprecationWarnings"
+
+        when {
+            function {
+                """
+                input[0] = null
+                input[1] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [] }
+            )
+        }
+    }
+
+    test("Test Function umiDeprecationWarnings - both set") {
+
+        function "umiDeprecationWarnings"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 0
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.size() == 2 },
+                { assert function.result[0].contains("'--skip_umi_extract_before_dedup' is deprecated and ignored") },
+                { assert function.result[1].contains("'--umi_discard_read' is deprecated and ignored") }
+            )
+        }
+    }
+
+    // umiDedupMethodWarning inputs: with_umi, umi_dedup_method
+
+    test("Test Function umiDedupMethodWarning - default method") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiDedupMethodWarning - fgumi is experimental") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("'--umi_dedup_method fgumi' is experimental") },
+                { assert function.result.contains("'--umitools_method' is not used") }
+            )
+        }
+    }
+
+    test("Test Function umiDedupMethodWarning - fgumi without --with_umi") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = false
+                input[1] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("has no effect without '--with_umi'") }
+            )
+        }
+    }
+
+    // multiqcMethodsDescriptionError inputs: multiqc_methods_description, skip_multiqc
+
+    test("Test Function multiqcMethodsDescriptionError - not set") {
+
+        function "multiqcMethodsDescriptionError"
+
+        when {
+            function {
+                """
+                input[0] = null
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function multiqcMethodsDescriptionError - local file") {
+
+        function "multiqcMethodsDescriptionError"
+
+        when {
+            function {
+                """
+                input[0] = 'assets/methods_description_template.yml'
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function multiqcMethodsDescriptionError - file URI") {
+
+        function "multiqcMethodsDescriptionError"
+
+        when {
+            function {
+                """
+                input[0] = 'file:///data/methods_description.yml'
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function multiqcMethodsDescriptionError - remote file") {
+
+        function "multiqcMethodsDescriptionError"
+
+        when {
+            function {
+                """
+                input[0] = 's3://bucket/methods_description.yml'
+                input[1] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("'--multiqc_methods_description s3://bucket/methods_description.yml' is a remote file") },
+                { assert function.result.contains("must be a local file") }
+            )
+        }
+    }
+
+    test("Test Function multiqcMethodsDescriptionError - remote file with --skip_multiqc") {
+
+        function "multiqcMethodsDescriptionError"
+
+        when {
+            function {
+                """
+                input[0] = 'https://example.com/methods_description.yml'
+                input[1] = true
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    // umiParameterError with chelae: with_umi, bc_pattern, umi_extract_tool, chelae_read_structure, umi_dedup_method
+
+    test("Test Function umiParameterError - chelae with fgumi and a read structure") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                input[2] = 'chelae'
+                input[3] = '+T19S12M'
+                input[4] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - the extraction tool is ignored without fgumi") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'NNNN'
+                input[2] = 'chelae'
+                input[3] = null
+                input[4] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - UMICollapse needs a barcode pattern, also with chelae set") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                input[2] = 'chelae'
+                input[3] = '+T19S12M'
+                input[4] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("requires '--umitools_bc_pattern'") }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - chelae needs a read structure") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'NNNN'
+                input[2] = 'chelae'
+                input[3] = null
+                input[4] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("requires '--chelae_read_structure'") },
+                { assert function.result.contains("'--umi_extract_tool umitools'") }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - chelae without --with_umi") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = false
+                input[1] = null
+                input[2] = 'chelae'
+                input[3] = null
+                input[4] = 'umicollapse'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiParameterError - umitools with fgumi still needs a pattern") {
+
+        function "umiParameterError"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = null
+                input[2] = 'umitools'
+                input[3] = null
+                input[4] = 'fgumi'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("requires '--umitools_bc_pattern'") }
+            )
+        }
+    }
+
+    // umiDedupMethodWarning with strategy and extraction tool: with_umi, umi_dedup_method, umi_dedup_strategy, umi_extract_tool
+
+    test("Test Function umiDedupMethodWarning - fgumi with adjacency") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'fgumi'
+                input[2] = 'adjacency'
+                input[3] = 'umitools'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("'--umi_dedup_method fgumi' is experimental") },
+                { assert function.result.contains("'--umi_dedup_strategy adjacency'") },
+                { assert !function.result.contains("exact UMI matching") },
+                { assert function.result.contains("'--umi_extract_tool umitools'") },
+                { assert !function.result.contains("chelae") }
+            )
+        }
+    }
+
+    test("Test Function umiDedupMethodWarning - fgumi with chelae") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'fgumi'
+                input[2] = 'identity'
+                input[3] = 'chelae'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("exact UMI matching") },
+                { assert function.result.contains("The UMI is extracted with chelae") }
+            )
+        }
+    }
+
+    test("Test Function umiDedupMethodWarning - strategy without fgumi") {
+
+        function "umiDedupMethodWarning"
+
+        when {
+            function {
+                """
+                input[0] = true
+                input[1] = 'umicollapse'
+                input[2] = 'adjacency'
+                input[3] = 'umitools'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("has no effect without '--umi_dedup_method fgumi'") }
+            )
+        }
+    }
+
+    // umiSaturationWarning input: the UMI_FROM_SEQUENCE statistics TSV as text
+
+    test("Test Function umiSaturationWarning - saturated") {
+
+        function "umiSaturationWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'sample\\tumi_length\\treads\\tdistinct_sequences\\ttop_sequence\\ttop_sequence_reads\\tumi_space\\ttop_sequence_umi_fraction\\n' +
+                    'S1\\t12\\t575696\\t120000\\tTAGCAGCACGTAAATATTGGCG\\t180000\\t16777216\\t0.010729\\n'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result.contains("UMI saturation in sample 'S1'") },
+                { assert function.result.contains("(TAGCAGCACGTAAATATTGGCG) has 180000 reads, 1.07% of all 16777216 possible 12 nt UMIs") }
+            )
+        }
+    }
+
+    test("Test Function umiSaturationWarning - below threshold") {
+
+        function "umiSaturationWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'sample\\tumi_length\\treads\\tdistinct_sequences\\ttop_sequence\\ttop_sequence_reads\\tumi_space\\ttop_sequence_umi_fraction\\n' +
+                    'S1\\t12\\t100000\\t20000\\tTAGCAGCACGTAAATATTGGCG\\t80000\\t16777216\\t0.004768\\n'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function umiSaturationWarning - stub output without data") {
+
+        function "umiSaturationWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'sample\\tumi_length\\treads\\tdistinct_sequences\\ttop_sequence\\ttop_sequence_reads\\tumi_space\\ttop_sequence_umi_fraction\\n'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - miRBase GFF3") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                input[0] = file(params.pipelines_testdata_base_path + 'reference/hsa.gff3', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'miRBase', 'v22'],
+                    ['MIRNA_REFERENCE', 'genome_build', 'GRCh38']
+                ] }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - MirGeneDB GFF") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                input[0] = file(params.pipelines_testdata_base_path + 'MirGeneDB/mirgenedb_hsa.gff', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'MirGeneDB', 'v2.0'],
+                    ['MIRNA_REFERENCE', 'genome_build', 'hg38']
+                ] }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - no version header") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                // A file without a GFF comment header (FASTA)
+                input[0] = file(params.pipelines_testdata_base_path + 'reference/mature.fa', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'mirna_gff', 'unknown (mature.fa)']
+                ] }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - local plain GFF3") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                input[0] = file('${moduleTestDir}/fixtures/mirbase_hsa_mini.gff3', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'miRBase', 'v22'],
+                    ['MIRNA_REFERENCE', 'genome_build', 'GRCh38']
+                ] },
+                { assert !path("${outputDir}/../meta/nextflow.log").text.contains("does not start with a '##gff-version' line") }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - gzipped GFF3") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                input[0] = file('${moduleTestDir}/fixtures/mirbase_hsa_mini.gff3.gz', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                // gzip is decompressed, not mistaken for HTML or a file without header
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'miRBase', 'v22'],
+                    ['MIRNA_REFERENCE', 'genome_build', 'GRCh38']
+                ] },
+                { assert !path("${outputDir}/../meta/nextflow.log").text.contains("does not start with a '##gff-version' line") }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - GFF without gff-version pragma") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                input[0] = file('${moduleTestDir}/fixtures/no_pragma.gff3', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                // Custom GFFs may lack the pragma: warn only
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'mirna_gff', 'unknown (no_pragma.gff3)']
+                ] },
+                { assert path("${outputDir}/../meta/nextflow.log").text.contains("no_pragma.gff3' does not start with a '##gff-version' line") }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceVersions - HTML-wrapped GFF3") {
+
+        function "mirnaReferenceVersions"
+
+        when {
+            function {
+                """
+                // Shape of the miRBase website response: <p>##gff-version 3<br>...
+                input[0] = file('${moduleTestDir}/fixtures/mirbase_html.gff3', checkIfExists: true)
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.failed },
+                { assert (function.stdout + function.stderr).any { line -> line.contains("mirbase_html.gff3' is an HTML page, not a GFF3 file") } },
+                { assert (function.stdout + function.stderr).any { line -> line.contains('https://mirbase.org/download/<species>.gff3') } }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceFallbackVersions - miRBase without release in path") {
+
+        function "mirnaReferenceFallbackVersions"
+
+        when {
+            function {
+                """
+                input[0] = 'miRBase'
+                input[1] = 'https://github.com/nf-core/test-datasets/raw/smrnaseq/miRBase/mature.fa'
+                input[2] = 'https://github.com/nf-core/test-datasets/raw/smrnaseq/miRBase/hairpin.fa'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'miRBase', 'unknown (no GFF)'],
+                    ['MIRNA_REFERENCE', 'mature', 'mature.fa'],
+                    ['MIRNA_REFERENCE', 'hairpin', 'hairpin.fa']
+                ] }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceFallbackVersions - miRBase release in path") {
+
+        function "mirnaReferenceFallbackVersions"
+
+        when {
+            function {
+                """
+                input[0] = 'miRBase'
+                input[1] = 'https://mirbase.org/download_version_files/22.1/mature.fa'
+                input[2] = '/refs/mirbase/22.1/hairpin.fa'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'miRBase', 'v22.1 (from file path)'],
+                    ['MIRNA_REFERENCE', 'mature', 'mature.fa'],
+                    ['MIRNA_REFERENCE', 'hairpin', 'hairpin.fa']
+                ] }
+            )
+        }
+    }
+
+    test("Test Function mirnaReferenceFallbackVersions - MirGeneDB, missing hairpin") {
+
+        function "mirnaReferenceFallbackVersions"
+
+        when {
+            function {
+                """
+                input[0] = 'MirGeneDB'
+                input[1] = 'mirgenedb_hsa_mature.fa'
+                input[2] = null
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                // Never fails: unknown values are reported as such
+                { assert function.success },
+                { assert function.result == [
+                    ['MIRNA_REFERENCE', 'MirGeneDB', 'unknown (no GFF)'],
+                    ['MIRNA_REFERENCE', 'mature', 'mirgenedb_hsa_mature.fa'],
+                    ['MIRNA_REFERENCE', 'hairpin', 'none']
+                ] }
+            )
+        }
+    }
+
+    test("Test Function warnMissingGenomeFasta - bowtie_index without fasta") {
+
+        function "warnMissingGenomeFasta"
+
+        when {
+            function {
+                """
+                input[0] = '/path/to/bowtie_index'
+                input[1] = null
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def log_text = new File("${launchDir}/meta/nextflow.log").text
+            def warnings = log_text.readLines().findAll { line -> line.contains('WARN  nextflow.Nextflow - ') }
+            assertAll(
+                { assert function.success },
+                { assert function.result == "A genome Bowtie index was given with '--bowtie_index', but no genome FASTA. The index is ignored, and genome quantification and miRDeep2 are skipped. To run them, also provide the FASTA the index was built from with '--fasta', or use '--genome' with an iGenomes reference that provides a FASTA." },
+                // log.warn always goes to .nextflow.log; the console only shows it outside agent log mode
+                { assert warnings.size() == 1 },
+                { assert warnings[0].contains(function.result) }
+            )
+        }
+    }
+
+    test("Test Function warnMissingGenomeFasta - bowtie_index without fasta, skip_mirdeep") {
+
+        function "warnMissingGenomeFasta"
+
+        when {
+            function {
+                """
+                input[0] = '/path/to/bowtie_index'
+                input[1] = null
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            def log_text = new File("${launchDir}/meta/nextflow.log").text
+            def warnings = log_text.readLines().findAll { line -> line.contains('WARN  nextflow.Nextflow - ') }
+            assertAll(
+                { assert function.success },
+                { assert function.result.startsWith("A genome Bowtie index was given with '--bowtie_index', but no genome FASTA. The index is ignored, and genome quantification is skipped. To run it,") },
+                { assert !function.result.contains('miRDeep2') },
+                { assert warnings.size() == 1 },
+                { assert warnings[0].contains(function.result) }
+            )
+        }
+    }
+
+    test("Test Function warnMissingGenomeFasta - no fasta and no bowtie_index") {
+
+        function "warnMissingGenomeFasta"
+
+        when {
+            function {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def log_text = new File("${launchDir}/meta/nextflow.log").text
+            def warnings = log_text.readLines().findAll { line -> line.contains('WARN  nextflow.Nextflow - ') }
+            assertAll(
+                { assert function.success },
+                { assert function.result == "No genome FASTA was given, so genome quantification and miRDeep2 are skipped. To run them, provide a genome FASTA with '--fasta', or use '--genome' with an iGenomes reference that provides a FASTA." },
+                { assert warnings.size() == 1 },
+                { assert warnings[0].contains(function.result) }
+            )
+        }
+    }
+
+    test("Test Function warnMissingGenomeFasta - no fasta and no bowtie_index, skip_mirdeep") {
+
+        function "warnMissingGenomeFasta"
+
+        when {
+            function {
+                """
+                input[0] = null
+                input[1] = null
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            def log_text = new File("${launchDir}/meta/nextflow.log").text
+            def warnings = log_text.readLines().findAll { line -> line.contains('WARN  nextflow.Nextflow - ') }
+            assertAll(
+                { assert function.success },
+                { assert function.result == "No genome FASTA was given, so genome quantification is skipped. To run it, provide a genome FASTA with '--fasta', or use '--genome' with an iGenomes reference that provides a FASTA." },
+                { assert warnings.size() == 1 },
+                { assert warnings[0].contains(function.result) }
+            )
+        }
+    }
+
+    test("Test Function warnMissingGenomeFasta - fasta with bowtie_index") {
+
+        function "warnMissingGenomeFasta"
+
+        when {
+            function {
+                """
+                input[0] = '/path/to/bowtie_index'
+                input[1] = '/path/to/genome.fa'
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def log_text = new File("${launchDir}/meta/nextflow.log").text
+            def warnings = log_text.readLines().findAll { line -> line.contains('WARN  nextflow.Nextflow - ') }
+            assertAll(
+                { assert function.success },
+                { assert function.result == null },
+                { assert warnings.isEmpty() }
+            )
+        }
+    }
+
+    test("Test Function warnMissingGenomeFasta - fasta without bowtie_index") {
+
+        function "warnMissingGenomeFasta"
+
+        when {
+            function {
+                """
+                input[0] = null
+                input[1] = '/path/to/genome.fa'
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            def log_text = new File("${launchDir}/meta/nextflow.log").text
+            def warnings = log_text.readLines().findAll { line -> line.contains('WARN  nextflow.Nextflow - ') }
+            assertAll(
+                { assert function.success },
+                { assert function.result == null },
+                { assert warnings.isEmpty() }
+            )
+        }
+    }
+}

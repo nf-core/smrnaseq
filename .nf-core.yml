@@ -1,14 +1,15 @@
 lint:
+  # nf-core-utils sends the completion email through Nextflow's sendMail(); the template is unused
+  files_exist:
+    - assets/sendmail_template.txt
+  files_unchanged:
+    - assets/sendmail_template.txt
+  merge_markers: false
   nextflow_config:
     - config_defaults:
         - params.fastp_known_mirna_adapters
   nf_test_content: false
-  files_exist:
-    - .github/workflows/linting_comment.yml
-  files_unchanged:
-    - .github/workflows/branch.yml
-    - .github/workflows/linting.yml
-nf_core_version: 3.5.1
+nf_core_version: 4.2.2
 repository_type: pipeline
 template:
   author: "P. Ewels, C. Wang, R. Hammarén, L. Pantano, A. Peltzer"
@@ -18,4 +19,4 @@ template:
   name: smrnaseq
   org: nf-core
   outdir: .
-  version: 2.4.1
+  version: 3.0.0
