@@ -120,7 +120,7 @@
                     "untar": "1.35"
                 },
                 "Workflow": {
-                    "nf-core/smrnaseq": "v3.0.0"
+                    "nf-core/smrnaseq": "v3.0.1dev"
                 }
             },
             [
