@@ -18,4 +18,26 @@ nextflow_pipeline {
         test(scenario.name, UTILS.get_test(scenario))
     }
 
+    // Regression test for https://github.com/nf-core/smrnaseq/issues/631: miRTrace runs on the raw reads, so it
+    // has to remove the random bases around the insert to recognise the miRNAs (--protocol nextflex).
+    // With its default protocol, it found only 1890 miRNA reads in this sample.
+    test("-profile test_nextflex: miRTrace finds the miRNAs") {
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                input        = "${projectDir}/tests/samplesheets/samplesheet_nextflex_single_sample.csv"
+                skip_fastqc  = true
+                skip_mirtop  = true
+                skip_multiqc = true
+            }
+        }
+
+        then {
+            assert workflow.success
+            def rnatypes = new File("$outputDir/mirtrace/sample2/mirtrace-stats-rnatype.tsv").readLines().drop(1).collectEntries { line -> line.split('\t') as List }
+            assert rnatypes['miRNA'] as long == 541138
+        }
+    }
+
 }

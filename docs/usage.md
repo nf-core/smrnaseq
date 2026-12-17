@@ -11,12 +11,12 @@
 This option indicates the experimental protocol used for the sample preparation. Currently supporting:
 
 - 'illumina': three_prime_adapter (`TGGAATTCTCGGGTGCCAAGG`), clip_r1 (`0`), three_prime_clip_r1 (`0`)
-- 'nextflex': NEXTFLEX Small RNA-Seq Kit v3; three_prime_adapter (`TGGAATTCTCGGGTGCCAAGG`), clip_r1 (`4`), three_prime_clip_r1 (`4`)
+- 'nextflex': NEXTFLEX Small RNA-Seq Kit v3; three_prime_adapter (`TGGAATTCTCGGGTGCCAAGG`), clip_r1 (`4`), three_prime_clip_r1 (`4`), mirtrace_protocol (`nextflex`)
 - 'nextflex_v4': NEXTFLEX Small RNA-Seq Kit v4; three_prime_adapter (`TGGAATTCTCGGGTGCCAAGG`), clip_r1 (`0`), three_prime_clip_r1 (`0`), fastp_min_length (`16`)
 - 'qiaseq': three_prime_adapter (`AACTGTAGGCACCATCAAT`), clip_r1 (`0`), three_prime_clip_r1 (`0`), mirna_forward_only (`true`); with `--with_umi`, also the QIAseq UMI pattern (see [UMI handling](#umi-handling))
-- 'cats': three_prime_adapter (`AAAAAAAA`), clip_r1(`3`), three_prime_clip_r1 (`0`)
+- 'cats': three_prime_adapter (`AAAAAAAA`), clip_r1(`3`), three_prime_clip_r1 (`0`), mirtrace_protocol (`cats`)
 
-This option is not chosen as a parameter but as an additional profile that sets the corresponding `three_prime_adapter`, `clip_r1` and `three_prime_clip_r1` parameters and, where applicable, `fastp_min_length` and `mirna_forward_only` accordingly. You can choose to either use any of the provided profiles by running the pipeline with e.g. `illumina` to set the defaults as described above in a more convenient way.
+This option is not chosen as a parameter but as an additional profile that sets the corresponding `three_prime_adapter`, `clip_r1` and `three_prime_clip_r1` parameters and, where applicable, `fastp_min_length`, `mirna_forward_only` and `mirtrace_protocol` accordingly. You can choose to either use any of the provided profiles by running the pipeline with e.g. `illumina` to set the defaults as described above in a more convenient way.
 
 ```bash
 -profile your_other_profiles,illumina
@@ -31,6 +31,17 @@ The parameter `--three_prime_adapter` is set to the Illumina TruSeq single index
 :warning: If you do not choose a profile that sets the `three_prime_adapter`, `clip_r1` and `three_prime_clip_r1` options, the pipeline won't run. If you want to auto-detect the adapters using `fastp`, please set `--three_prime_adapter` to `auto-detect`.
 
 miRTrace cannot auto-detect adapters. With `--three_prime_adapter auto-detect`, miRTrace QC runs on the raw reads without adapter trimming, so its read length, RNA type and contamination statistics are computed on untrimmed reads. To get adapter-trimmed miRTrace QC, set `--three_prime_adapter` to the adapter sequence of your library. As fastp's adapter auto-detection is also unreliable on small RNA data, setting `--three_prime_adapter` explicitly to your kit's adapter is recommended for meaningful miRTrace QC.
+
+miRTrace runs on the raw reads, so `clip_r1` and `three_prime_clip_r1` do not apply to it. Instead, `--mirtrace_protocol` tells it the read structure of the library:
+
+| `--mirtrace_protocol` | Read structure                                                                     |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `illumina` (default)  | insert, 3' adapter                                                                 |
+| `nextflex`            | 4 random bases, insert, 4 random bases, 3' adapter (NEXTFLEX Small RNA-Seq Kit v3) |
+| `cats`                | 3 template-switch bases, insert, poly(A) tail                                      |
+| `qiaseq`              | insert, 3' adapter, UMI, second 3' adapter                                         |
+
+The `nextflex` and `cats` profiles set it. If you set the clipping parameters yourself for a library with one of these read structures, set `--mirtrace_protocol` as well: otherwise miRTrace recognises almost no miRNAs, because the extra bases stay on the reads. If the extra bases were already removed from your FASTQ files, use `--mirtrace_protocol illumina`. With `cats`, miRTrace does not use `--three_prime_adapter` and `--phred_offset`: it trims the poly(A) tail and detects the PHRED offset itself. The parameter only affects the miRTrace QC, not the miRNA quantification.
 
 ### `mirtrace_species` or `mirgenedb_species`
 
