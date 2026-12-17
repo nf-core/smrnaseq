@@ -18,6 +18,7 @@ nextflow_function {
                 input[1] = 'sample1'
                 input[2] = 'TGGAATTCTCGGGTGCCAAGG'
                 input[3] = '33'
+                input[4] = 'illumina'
                 """
             }
         }
@@ -41,6 +42,7 @@ nextflow_function {
                 input[1] = 'sample1'
                 input[2] = 'auto-detect'
                 input[3] = '33'
+                input[4] = 'illumina'
                 """
             }
         }
@@ -54,6 +56,31 @@ nextflow_function {
         }
     }
 
+    test("Test Function mirtraceConfigLine - cats") {
+
+        function "mirtraceConfigLine"
+
+        when {
+            function {
+                """
+                input[0] = 'sample1.fastq.gz'
+                input[1] = 'sample1'
+                input[2] = 'AAAAAAAA'
+                input[3] = '33'
+                input[4] = 'cats'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                // miRTrace rejects an adapter field with --protocol cats, even an empty one
+                { assert function.result == "./sample1.fastq.gz,sample1\n" }
+            )
+        }
+    }
+
     test("Test Function mirtraceAdapterWarning - adapter sequence") {
 
         function "mirtraceAdapterWarning"
@@ -63,6 +90,7 @@ nextflow_function {
                 """
                 input[0] = 'TGGAATTCTCGGGTGCCAAGG'
                 input[1] = 'hsa'
+                input[2] = 'illumina'
                 """
             }
         }
@@ -84,6 +112,7 @@ nextflow_function {
                 """
                 input[0] = 'auto-detect'
                 input[1] = 'hsa'
+                input[2] = 'illumina'
                 """
             }
         }
@@ -105,6 +134,7 @@ nextflow_function {
                 """
                 input[0] = 'auto-detect'
                 input[1] = null
+                input[2] = 'illumina'
                 """
             }
         }
@@ -113,6 +143,29 @@ nextflow_function {
             assertAll(
                 { assert function.success },
                 // miRTrace does not run without a species, so there is nothing to warn about
+                { assert function.result == null }
+            )
+        }
+    }
+
+    test("Test Function mirtraceAdapterWarning - auto-detect with cats") {
+
+        function "mirtraceAdapterWarning"
+
+        when {
+            function {
+                """
+                input[0] = 'auto-detect'
+                input[1] = 'hsa'
+                input[2] = 'cats'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                // miRTrace does not use the adapter with --protocol cats
                 { assert function.result == null }
             )
         }

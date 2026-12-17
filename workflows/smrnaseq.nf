@@ -244,7 +244,7 @@ workflow NFCORE_SMRNASEQ {
         .collectFile { meta, _reads, adapter, phred ->
         def config_filename = "${meta.id}.data"
         // MIRTRACE_QC links the reads as <id>.fastq.gz, so its output FASTA files are named <id>.fasta
-        [ config_filename, mirtraceConfigLine("${meta.id}.fastq.gz", meta.id, adapter, phred) ]
+        [ config_filename, mirtraceConfigLine("${meta.id}.fastq.gz", meta.id, adapter, phred, params.mirtrace_protocol) ]
         }
         .map { config_file ->
         def base_name = config_file.getBaseName()
@@ -257,7 +257,7 @@ workflow NFCORE_SMRNASEQ {
 
     // Check the species value itself: has_mirtrace_species arrives here as a channel, so an `if` on it is always true.
     // ch_mirtrace_species is built from params.mirtrace_species, so miRTrace runs exactly when it is set.
-    def mirtrace_warning = mirtraceAdapterWarning(params.three_prime_adapter, params.mirtrace_species)
+    def mirtrace_warning = mirtraceAdapterWarning(params.three_prime_adapter, params.mirtrace_species, params.mirtrace_protocol)
     if (mirtrace_warning) {
         log.warn(mirtrace_warning)
     }

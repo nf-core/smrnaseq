@@ -122,7 +122,7 @@
                     },
                     "mirtrace/qc": {
                         "branch": "master",
-                        "git_sha": "42f726bd880e4ffb0a1ffaffdc4e75b909e6f91a",
+                        "git_sha": "0d5c1e8beef61803a67b9c9eda637be4fa511add",
                         "installed_by": ["modules"]
                     },
                     "multiqc": {
