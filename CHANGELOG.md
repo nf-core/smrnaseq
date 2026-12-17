@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changes
 
 - [[#629]](https://github.com/nf-core/smrnaseq/pull/629) - Bump the pipeline version to 3.0.1dev after the 3.0.0 release.
+- [[#633]](https://github.com/nf-core/smrnaseq/pull/633) - Fix [#630](https://github.com/nf-core/smrnaseq/issues/630) and [#496](https://github.com/nf-core/smrnaseq/issues/496): with a directory as `--bowtie_index`, genome mapping and miRDeep2 ran for one sample only, without an error. They now run for all samples (reported by [@ladygagaclass](https://github.com/ladygagaclass) and [@bounlu](https://github.com/bounlu)).
 
 ## v3.0.0 - 2026-12-07 - Indigo Titanium Husky
 
