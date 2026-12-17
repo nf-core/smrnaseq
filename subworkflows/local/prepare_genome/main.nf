@@ -174,11 +174,13 @@ workflow PREPARE_GENOME {
                         [[id:index_prefix], index_dir]
                     }
             } else {
+                // collect() makes this a value channel, like the other two cases, so that the index is used for every sample
                 ch_bowtie_index = channel.fromPath(val_bowtie_index, checkIfExists: true)
                     .map{it ->
                         def index_prefix = extractFirstIndexPrefix(it)
                         [[id:index_prefix], it]
                     }
+                    .collect()
             }
 
         } else {
