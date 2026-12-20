@@ -1,0 +1,44 @@
+nextflow_pipeline {
+
+    name "Test pipeline with a directory as genome Bowtie index"
+    script "../main.nf"
+    profile "test,ci"
+    tag "pipeline"
+    tag "bowtie_index_directory"
+
+    // Regression test for https://github.com/nf-core/smrnaseq/issues/496 and
+    // https://github.com/nf-core/smrnaseq/issues/630: with a directory as `--bowtie_index`, genome
+    // mapping and miRDeep2 ran for one sample only, and the run still succeeded. `-profile test`
+    // uses a `.tar.gz` index, which takes another path in PREPARE_GENOME.
+    // `-stub` keeps this cheap, as only the channel wiring is tested. The index files are empty.
+    test("-profile test --bowtie_index <directory>, all samples -stub") {
+
+        options "-stub"
+
+        when {
+            params {
+                outdir       = "$outputDir"
+                bowtie_index = "${projectDir}/tests/fixtures/bowtie_index_directory"
+                skip_mirdeep = false
+            }
+        }
+
+        then {
+            // Sample IDs (task tags) of the successful tasks of a process
+            def samples = { process_name ->
+                workflow.trace.succeeded()
+                    .findAll { task -> task.name.contains(":${process_name} (") }
+                    .collect { task -> task.name.replaceAll(/^.*\((.*)\)$/, '$1').replaceAll(/_mature.*$/, '') }
+                    .sort()
+            }
+            def all_samples = samples('BOWTIE_MAP_MATURE')
+            assertAll(
+                { assert workflow.success },
+                { assert all_samples.size() == 8 },
+                { assert samples('BOWTIE_MAP_GENOME') == all_samples },
+                { assert samples('MIRDEEP2_MAPPER') == all_samples },
+                { assert samples('MIRDEEP2_MIRDEEP2') == all_samples }
+            )
+        }
+    }
+}

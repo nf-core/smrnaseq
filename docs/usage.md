@@ -115,7 +115,7 @@ The GFF3 file is only used by mirtop for the isomiR annotation (`mirna_quant/mir
 
 If your species is in [MirGeneDB](https://mirgenedb.org/browse), you can also use MirGeneDB, which provides a GFF file for every species it contains (see below).
 
-Without `--genome`, set `--fasta` (or `--bowtie_index`) to a genome of your species for the genome alignment and miRDeep2. The `mature` and `hairpin` defaults already contain all miRBase species, so they do not need to be changed.
+Without `--genome`, set `--fasta` to a genome of your species for the genome alignment and miRDeep2. You can add `--bowtie_index` to reuse an existing index of that genome, but it does not replace `--fasta`. The `mature` and `hairpin` defaults already contain all miRBase species, so they do not need to be changed.
 
 If MirGeneDB should be used instead it needs to be specified using `--mirgenedb` and use the parameters below.
 
@@ -174,7 +174,7 @@ Do not use `--mirna_forward_only` for reads in antisense orientation, for exampl
 ### Genome
 
 - `fasta`: the reference genome FASTA file
-- `bowtie_index`: points to the folder containing the `bowtie` indices for the genome reference specified by `fasta`.
+- `bowtie_index`: points to the folder (or a `.tar.gz` archive of it) containing the `bowtie` indices for the genome reference specified by `fasta`.
 - `bowtie_align_args`: Optional flags to pass to Bowtie 1 for the genome mapping, e.g. `--bowtie_align_args '-v 1 --best'`. Only a subset of Bowtie 1 flags are allowed to keep compatibility with the pipeline. If invalid or disallowed values are included, the pipeline will exit with an error message. A value holding a single flag needs the `=` form, for example `--bowtie_align_args=--best`, because `--bowtie_align_args --best` is parsed as the boolean `true` and is rejected. Short flags take their value as a separate word (`-v 1`, not `-v=1`).
   - These flags are appended after the pipeline's defaults for genome mapping (`-t -k 50 --best --strata -e 99999 --chunkmbs 2048`). When a flag is repeated, Bowtie uses the last value, so for example `--bowtie_align_args '-k 10'` replaces `-k 50`.
   - `-k` must be at least 2, because the defaults include `--strata`, which Bowtie only accepts with `-k` above 1. To report a single alignment per read, use `-M 1` instead.
