@@ -85,6 +85,7 @@ params {
     min_trimmed_reads:             Integer
     save_merged:                   Boolean
     phred_offset:                  Integer
+    mirtrace_protocol:             String
 
     // Contamination filtering
     filter_contamination:          Boolean

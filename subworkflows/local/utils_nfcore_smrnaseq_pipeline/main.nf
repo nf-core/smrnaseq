@@ -509,18 +509,23 @@ def validateBowtieArgValue(flag, expectedType, value) {
 // Build one line of the miRTrace config file: <reads>,<display name>,<adapter>,<PHRED offset>
 // miRTrace (1.0.1) cannot auto-detect adapters, and an empty adapter field means no adapter trimming.
 // `--three_prime_adapter auto-detect` only applies to fastp, so it becomes an empty field here.
+// With `--protocol cats`, miRTrace trims the poly(A) tail itself and rejects a config file with an adapter
+// field, even an empty one. The PHRED offset comes after it, so both are left out (miRTrace detects the offset).
 //
-def mirtraceConfigLine(reads_name, sample_id, adapter, phred_offset) {
+def mirtraceConfigLine(reads_name, sample_id, adapter, phred_offset, protocol) {
+    if (protocol == 'cats') {
+        return "./${reads_name},${sample_id}\n".toString()
+    }
     def mirtrace_adapter = adapter == 'auto-detect' ? '' : adapter
     return "./${reads_name},${sample_id},${mirtrace_adapter},${phred_offset}\n".toString()
 }
 
 //
 // Warning for miRTrace when the adapter is 'auto-detect' and miRTrace runs, i.e. a miRTrace
-// species is set (null otherwise).
+// species is set (null otherwise). With `--protocol cats`, miRTrace does not use the adapter.
 //
-def mirtraceAdapterWarning(adapter, mirtrace_species) {
-    if (adapter != 'auto-detect' || !mirtrace_species) {
+def mirtraceAdapterWarning(adapter, mirtrace_species, protocol) {
+    if (adapter != 'auto-detect' || !mirtrace_species || protocol == 'cats') {
         return null
     }
     return "miRTrace cannot auto-detect adapters, so with '--three_prime_adapter auto-detect' it runs without adapter trimming. Set '--three_prime_adapter' to the adapter sequence for adapter-trimmed miRTrace QC."

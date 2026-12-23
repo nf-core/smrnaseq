@@ -1,0 +1,37 @@
+nextflow_pipeline {
+
+    name "Test pipeline with the CATS protocol profile"
+    script "../main.nf"
+    profile "test,cats,ci"
+    tag "pipeline"
+    tag "cats"
+
+    // Regression test for https://github.com/nf-core/smrnaseq/issues/631: miRTrace runs on the raw reads, so it
+    // has to remove the template-switch bases to recognise the miRNAs (--protocol cats). This mode fails if
+    // the miRTrace config file has an adapter field.
+    // The input is 200 simulated reads of 50 nt: GGG + one of 5 human miRNAs + poly(A). For 40 of them, the miRNA is
+    // 4 nt longer than the mature sequence, so that they align to the hairpins.
+    test("-profile test,cats: miRTrace finds the miRNAs") {
+
+        when {
+            params {
+                // A local FASTQ file needs an absolute path in the samplesheet, so write it here
+                def samplesheet = new File("$launchDir/samplesheet_cats.csv")
+                samplesheet.text = "sample,fastq_1\ncats,${projectDir}/tests/fixtures/cats/cats_reads.fastq.gz\n"
+                outdir       = "$outputDir"
+                input        = samplesheet.toString()
+                fasta        = null
+                bowtie_index = null
+                skip_fastqc  = true
+                skip_mirtop  = true
+                skip_multiqc = true
+            }
+        }
+
+        then {
+            assert workflow.success
+            def rnatypes = new File("$outputDir/mirtrace/cats/mirtrace-stats-rnatype.tsv").readLines().drop(1).collectEntries { line -> line.split('\t') as List }
+            assert rnatypes['miRNA'] as long == 200
+        }
+    }
+}

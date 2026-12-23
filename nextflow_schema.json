@@ -334,6 +334,14 @@
                     "default": 33,
                     "description": "The PHRED quality offset to be used for any input fastq files. Default is 33, standard Illumina 1.8+ format.",
                     "fa_icon": "fas fa-greater-than"
+                },
+                "mirtrace_protocol": {
+                    "type": "string",
+                    "default": "illumina",
+                    "enum": ["illumina", "qiaseq", "cats", "nextflex"],
+                    "description": "Read structure of the library, for miRTrace.",
+                    "help_text": "Passed to miRTrace as `--protocol`. miRTrace runs on the raw reads, so it has to remove the random or template-switch bases around the insert itself. The `nextflex` and `cats` profiles set it. Set it yourself if your library has one of these read structures and you do not use the profile:\n\n- `illumina`: insert, 3' adapter\n- `nextflex`: 4 random bases, insert, 4 random bases, 3' adapter (NEXTFLEX Small RNA-Seq Kit v3)\n- `cats`: 3 template-switch bases, insert, poly(A) tail\n- `qiaseq`: insert, 3' adapter, UMI, second 3' adapter\n\nIt only affects the miRTrace QC, not the trimming and quantification of the miRNAs.",
+                    "fa_icon": "fas fa-stream"
                 }
             }
         },
