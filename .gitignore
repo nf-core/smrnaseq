@@ -1,13 +1,38 @@
+# Claude / local working files
+.claude/
+CLAUDE.md
+MEMORY.md
+SKILL.md
+
+# Secrets — never commit
+.env
+*.pem
+
+# OS
+.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# R
+.Rhistory
+.RData
+
+# Nextflow
 .nextflow*
+.nf-test*
 work/
 data/
 results/
-.DS_Store
+
+# Logs
+*.log
+
+# ── Repo-specific ─────────────────────────────────────
 testing/
 testing*
-*.pyc
 null/
+*.swp
 .lineage/
-.nf-test/
-.nf-test.log
-.nf-test*
