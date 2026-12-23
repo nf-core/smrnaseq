@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changes
 
 - [[#629]](https://github.com/nf-core/smrnaseq/pull/629) - Bump the pipeline version to 3.0.1dev after the 3.0.0 release.
+- [[#632]](https://github.com/nf-core/smrnaseq/pull/632) - Cap the resources of all small test profiles at 4 CPUs, 15 GB and 1 h, as in the `test` profile, so that e.g. `test_nextflex` also runs on machines with 32 GB of memory (reported by [@bounlu](https://github.com/bounlu) in [#631](https://github.com/nf-core/smrnaseq/issues/631)).
+- [[#633]](https://github.com/nf-core/smrnaseq/pull/633) - Fix [#630](https://github.com/nf-core/smrnaseq/issues/630) and [#496](https://github.com/nf-core/smrnaseq/issues/496): with a directory as `--bowtie_index`, genome mapping and miRDeep2 ran for one sample only, without an error. They now run for all samples (reported by [@ladygagaclass](https://github.com/ladygagaclass) and [@bounlu](https://github.com/bounlu)).
 - [[#634]](https://github.com/nf-core/smrnaseq/pull/634) - Fix [#631](https://github.com/nf-core/smrnaseq/issues/631): miRTrace recognised almost no miRNAs in NEXTFLEX v3 and CATS libraries, because it did not remove the extra bases around the insert. Add `--mirtrace_protocol`, which sets the read structure miRTrace expects, and set it in the `nextflex` and `cats` profiles. miRTrace results and the miRTrace sections of the MultiQC report change for these libraries; the miRNA quantification does not (reported by [@bounlu](https://github.com/bounlu)).
 
 ## v3.0.0 - 2026-12-07 - Indigo Titanium Husky
